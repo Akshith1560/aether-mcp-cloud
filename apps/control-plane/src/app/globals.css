@@ -1,18 +1,87 @@
 @import "tailwindcss";
+@theme {
+  --spacing: 8px;
+  --radius-panel: 28px;
+  --radius-control: 14px;
+}
 :root {
-  --ink: #12203f;
-  --muted: #4a5b76;
-  --paper: #fff;
-  --line: #dce4ef;
-  --wash: #f4f7fc;
-  --blue: #174fd5;
+  color-scheme: light;
+  --ink: oklch(24% 0.06 262);
+  --muted: oklch(41% 0.035 262);
+  --paper: oklch(100% 0 0);
+  --line: oklch(91% 0.02 262);
+  --wash: oklch(97% 0.01 262);
+  --blue: oklch(49% 0.21 262);
+  --green: oklch(45% 0.09 172);
+  --sky: linear-gradient(
+    155deg,
+    oklch(98% 0.017 230),
+    oklch(91% 0.05 262) 42%,
+    oklch(96% 0.02 260) 76%
+  );
+  --control: oklch(100% 0 0 / 0.78);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: oklch(97% 0.01 260);
+    --muted: oklch(82% 0.03 260);
+    --paper: oklch(21% 0.032 264);
+    --line: oklch(35% 0.04 264);
+    --wash: oklch(26% 0.04 264);
+    --blue: oklch(79% 0.12 258);
+    --green: oklch(83% 0.12 172);
+    --sky: linear-gradient(
+      155deg,
+      oklch(16% 0.04 260),
+      oklch(29% 0.085 262) 52%,
+      oklch(14% 0.03 260)
+    );
+    --control: oklch(24% 0.03 262 / 0.9);
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --paper: Canvas;
+    --wash: Canvas;
+    --sky: linear-gradient(Canvas, Canvas);
+    --control: Canvas;
+    --blue: LinkText;
+    --green: CanvasText;
+  }
+  body {
+    background-image: none !important;
+    background-color: Canvas !important;
+  }
+  input,
+  label,
+  button,
+  article {
+    outline: 1px solid CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --control: var(--paper);
+  }
 }
 body {
   color: var(--ink);
   background:
     url(/wave.svg) center top/100% 590px no-repeat,
-    linear-gradient(155deg, #eff8ff, #ccddff 42%, #eef3fb 76%);
+    var(--sky);
   min-height: 100dvh;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
   font:
     16px/1.5 -apple-system,
     BlinkMacSystemFont,
@@ -48,7 +117,7 @@ footer svg {
 header button,
 .mode {
   border: 1px solid white;
-  background: #ffffffbd;
+  background: var(--control);
   border-radius: 32px;
   padding: 0 16px;
   font-size: 14px;
@@ -57,7 +126,7 @@ header button,
 .mode {
   padding: 5px 12px;
   font-size: 12px;
-  color: #264882;
+  color: var(--ink);
 }
 button {
   min-height: 44px;
@@ -70,7 +139,7 @@ button {
     transform 0.18s;
 }
 button:hover {
-  background: #dae7ff;
+  background: var(--line);
 }
 button:active {
   transform: scale(0.98);
@@ -103,7 +172,7 @@ p {
 article,
 aside {
   background: var(--paper);
-  border-radius: 28px;
+  border-radius: var(--radius-panel);
   box-shadow:
     0 24px 70px #19336f21,
     0 2px 5px #19336f0a;
@@ -125,7 +194,7 @@ form {
 input,
 label {
   background: var(--wash);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   height: 48px;
   padding: 0 16px;
 }
@@ -151,7 +220,7 @@ label svg:last-child {
   right: 16px;
 }
 .run {
-  background: var(--blue);
+  background: oklch(49% 0.21 262);
   color: white;
   height: 48px;
   padding: 0 20px;
@@ -197,10 +266,10 @@ pre {
   overflow: auto;
 }
 .key {
-  color: #294bb2;
+  color: var(--blue);
 }
 .str {
-  color: #087260;
+  color: var(--green);
 }
 section p {
   text-align: center;
@@ -211,7 +280,7 @@ footer {
   padding: 16px 24px;
 }
 :focus-visible {
-  outline: 3px solid #416efa;
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 @media (max-width: 720px) {

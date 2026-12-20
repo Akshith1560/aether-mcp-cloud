@@ -28,3 +28,18 @@ for (const width of [320, 1280]) {
     );
   });
 }
+for (const colorScheme of ["light", "dark"] as const) {
+  test(colorScheme + " theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme);
+    await page.getByLabel("Message").press("Enter");
+    await expect(page.getByRole("status")).toContainText("#1");
+    const report = await new AxeBuilder({ page }).analyze();
+    expect(
+      report.violations
+        .filter((v) => ["critical", "serious"].includes(v.impact ?? ""))
+        .map((v) => v.id),
+    ).toEqual([]);
+  });
+}

@@ -12,21 +12,26 @@ from aether_mcp.security.redaction import SafeFormatter
 from aether_mcp.storage.audit import Audit
 
 
-def test_gate_audits_without_credentials() -> None:
+@pytest.mark.asyncio
+async def test_gate_audits_without_credentials() -> None:
     stream = StringIO()
     token = secrets.token_urlsafe()
     settings = Settings(
-        key_hash=hashlib.sha256(token.encode()).hexdigest(), scopes="read", rate_limit=1
+        database_url=None,
+        redis_url=None,
+        key_hash=hashlib.sha256(token.encode()).hexdigest(),
+        scopes="read",
+        rate_limit=1,
     )
     gate = Gate(settings, Audit(stream))
     header = "Bearer " + token
     with pytest.raises(PermissionError):
-        gate.check("", "read")
+        await gate.check("", "read")
     with pytest.raises(PermissionError):
-        gate.check(header, "admin")
-    request_id = gate.check(header, "read")
+        await gate.check(header, "admin")
+    request_id = await gate.check(header, "read")
     with pytest.raises(RateLimited):
-        gate.check(header, "read")
+        await gate.check(header, "read")
     assert token not in stream.getvalue()
     assert settings.key_hash not in stream.getvalue()
     events = [json.loads(line) for line in stream.getvalue().splitlines()]

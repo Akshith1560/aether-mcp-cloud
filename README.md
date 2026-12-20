@@ -28,7 +28,7 @@ strict mypy, then executes pytest. Use `make test` to run only the tests.
 | --- | --- |
 | [Configuration](apps/mcp-server-py/src/aether_mcp/config.py) | Validates the key digest, explicit permissions and request limit |
 | [Authorization](apps/mcp-server-py/src/aether_mcp/security/auth.py) | Checks one bearer key against a SHA-256 digest and enforces the required scope |
-| [Rate limiting](apps/mcp-server-py/src/aether_mcp/security/rate_limit.py) | Tracks accepted calls over a rolling minute within one process |
+| [Rate limiting](apps/mcp-server-py/src/aether_mcp/security/rate_limit.py) | Tracks accepted calls over a rolling minute in memory or across replicas with Redis |
 | [Request gate](apps/mcp-server-py/src/aether_mcp/security/gate.py) | Applies authorization and quota checks, then writes JSON decisions to stderr |
 | [URL screening](apps/mcp-server-py/src/aether_mcp/security/ssrf.py) | Rejects restricted addresses, including mixed public and private DNS results |
 
@@ -38,7 +38,7 @@ transport must connect to a validated address and repeat checks on redirects.
 
 ## Roadmap
 
-1. Finish the security and storage layer with OAuth, durable audit storage, Postgres and Redis.
+1. Finish the security and storage layer with OAuth and pgvector.
 2. Add tools, resources and prompts for APIs, GitHub, databases and media jobs.
 3. Serve MCP over Streamable HTTP and verify client compatibility.
 4. Build the TypeScript edge service and web control plane.
@@ -51,8 +51,8 @@ Read [AGENTS.md](AGENTS.md), include tests for behavior changes and run
 
 ## Auditing requests
 
-Create a single `Gate(settings, Audit())` per process. Call
-`gate.check(authorization_header, required_scope)` with a server-selected
+Use one `async with open_gate(settings, Audit()) as gate` per process. Call
+`await gate.check(authorization_header, required_scope)` with a server-selected
 scope before dispatch. Successful checks return a request UUID. Denied
 requests leave the quota intact. Each decision emits one JSON line with
 the timestamp, request UUID, scope and outcome. Configure a log collector
@@ -61,3 +61,20 @@ for retention. These events describe authorization, not tool completion.
 Use `SafeFormatter` on diagnostic handlers to mask common credential
 patterns after interpolation. Filtering is best effort. Keep raw bodies,
 credentials and untrusted exception text out of diagnostic messages.
+
+## Optional storage
+
+Export `DATABASE_URL` for PostgreSQL audit persistence. From
+`apps/mcp-server-py`, run `PYTHONPATH=src uv run --locked python -m aether_mcp.storage.postgres`
+once with schema creation privileges. Use a runtime role with INSERT on
+`aether_decisions`. Set a retention policy appropriate to your deployment.
+
+Export `REDIS_URL` to share a 60-second window across replicas. Redis must
+support Lua scripts. Use TLS for remote services. Leave either variable
+unset to disable that backend. Configured backend errors propagate and
+prevent dispatch. Redis admission and PostgreSQL logging are separate
+operations, so a failed audit write can still consume quota.
+
+To run the integration test, set `TEST_DATABASE_URL` and `TEST_REDIS_URL`
+to fresh disposable instances before running `make check`. The test creates
+a table and writes records. Without both variables the test skips.

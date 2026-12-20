@@ -10,3 +10,8 @@ unavailable until the transport and authentication gates pass.
 The visual focus is a blue wave representing RPC traffic. The planned
 interactive centerpiece is a spatial version of this wave. Keep the editor
 and result panes opaque. Reserve glass for interactive controls.
+
+The interactive mark uses three stacked plates inspired by the Layers
+icon. The blue wave remains a static SVG backdrop. A separate WebGL
+bundle is requested only after interaction. The scene owns its camera
+and lighting, and scroll updates avoid React state.

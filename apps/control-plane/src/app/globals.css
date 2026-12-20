@@ -418,3 +418,88 @@ header button:hover,
     transition: none;
   }
 }
+.hero {
+  position: relative;
+}
+.mark {
+  position: absolute;
+  right: 6%;
+  width: 256px;
+  height: 208px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: grab;
+}
+.mark button,
+.mark small {
+  position: absolute;
+  bottom: 18px;
+  right: 0;
+  background: var(--paper);
+  border-radius: 32px;
+  color: var(--ink);
+}
+.mark small {
+  padding: 5px 10px;
+}
+.plates {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 14px #1647bb30);
+}
+.plates i {
+  position: absolute;
+  width: 114px;
+  aspect-ratio: 1;
+  border-radius: 21px;
+  transform: translateY(32px) scaleY(0.56) rotate(45deg);
+  background: linear-gradient(135deg, #83bfff, #123fcd 78%, #a1eaff);
+  border: 2px solid #d2f6ff;
+  box-shadow:
+    inset 4px 4px 12px #ffffff90,
+    6px 6px 0 #1542ac,
+    7px 7px 0 #bdeaff;
+}
+.plates i:nth-child(2) {
+  transform: scaleY(0.56) rotate(45deg);
+  background: linear-gradient(135deg, #eafaff, #4090ffdb 70%, #aaeaff);
+  box-shadow:
+    inset 4px 4px 12px #ffffff90,
+    6px 6px 0 #236ae0,
+    7px 7px 0 #bdeaff;
+}
+.plates i:last-child {
+  transform: translateY(-32px) scaleY(0.56) rotate(45deg);
+  background: linear-gradient(
+    145deg,
+    #fff,
+    #a5e2ffbd 42%,
+    #6c89ffaf 75%,
+    white
+  );
+  border-color: white;
+  box-shadow:
+    inset 4px 4px 12px #ffffff90,
+    6px 6px 0 #689df6,
+    7px 7px 0 white;
+}
+@media (max-width: 860px) {
+  .mark {
+    right: 0;
+  }
+}
+@media (max-width: 720px) {
+  .mark {
+    position: relative;
+    top: auto;
+    transform: none;
+    margin: -32px auto 0;
+    height: 184px;
+  }
+  .hero {
+    text-align: center;
+  }
+}

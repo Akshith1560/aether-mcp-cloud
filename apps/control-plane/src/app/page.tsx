@@ -1,4 +1,5 @@
 "use client";
+import { Mark } from "../components/spatial/Mark";
 import { GlassEffectContainer } from "./glass";
 import { useState } from "react";
 import {
@@ -109,6 +110,7 @@ export default function Home() {
         </aside>
       )}
       <div className="hero">
+        <Mark />
         <h1>MCP Playground</h1>
         <p>Explore tool calls in a browser-only sandbox.</p>
       </div>

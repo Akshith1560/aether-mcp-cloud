@@ -93,3 +93,8 @@ The sandbox defaults to `NEXT_PUBLIC_DEMO_MODE=true`. Choose system.echo,
 enter a message and run it. Switch to tools/list to see the sample schemas.
 History restores requests until reload. All responses come from a browser
 simulation. Use sample data only. Set the Vercel root to `apps/control-plane`.
+
+The header sliders switch between regular, clear and tinted glass.
+On capable devices, select **Rotate logo in 3D** and drag the layers.
+Select **Show static logo** to return. Reduced motion keeps the static
+version. This is a visual feature with no effect on the JSON-RPC demo.

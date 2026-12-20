@@ -23,3 +23,13 @@ solid, backdrop blur or SVG displacement with pointer highlights. The
 container transitions color only. Shape morphing and GPU profiling are
 still open. Eight Chromium tests passed including six color/material Axe
 combinations. Production build, typecheck, lint and four unit tests passed.
+
+## Phase 3 · Interactive mark
+
+The layered mark is CSS by default. A user action imports the Three.js
+scene with physical materials, orbit controls, scroll-linked rotation and
+a demand-driven frame loop. Reduced motion and limited devices retain CSS.
+11 Chromium checks passed locally, including WebGL activation, drag and
+exit, unavailable context and reduced motion. No real-device frame-rate
+certification has been performed. The hosted WebGL test skips when the
+runner cannot create an accelerated context.

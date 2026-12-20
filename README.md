@@ -78,3 +78,18 @@ operations, so a failed audit write can still consume quota.
 To run the integration test, set `TEST_DATABASE_URL` and `TEST_REDIS_URL`
 to fresh disposable instances before running `make check`. The test creates
 a table and writes records. Without both variables the test skips.
+
+## Browser playground
+
+[Open in Codespaces](https://codespaces.new/Akshith1560/aether-mcp-cloud) ·
+[Deploy the demo to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkshith1560%2Faether-mcp-cloud%2Ftree%2Fmain%2Fapps%2Fcontrol-plane)
+
+Use Node 24 and pnpm 11.25.0 in `apps/control-plane`. Run
+`pnpm install --frozen-lockfile` and `pnpm dev`. For verification run
+`pnpm typecheck && pnpm lint && pnpm test && pnpm build`, then
+`pnpm exec playwright install chromium` and `pnpm test:e2e`.
+
+The sandbox defaults to `NEXT_PUBLIC_DEMO_MODE=true`. Choose system.echo,
+enter a message and run it. Switch to tools/list to see the sample schemas.
+History restores requests until reload. All responses come from a browser
+simulation. Use sample data only. Set the Vercel root to `apps/control-plane`.

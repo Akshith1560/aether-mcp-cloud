@@ -8,3 +8,9 @@ node_modules/
 .next/
 dist/
 *.pem
+
+next-env.d.ts
+test-results/
+playwright-report/
+*.tsbuildinfo
+.lighthouseci/

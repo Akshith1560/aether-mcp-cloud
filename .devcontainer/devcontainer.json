@@ -1,0 +1,1 @@
+{"name":"AetherMCP Cloud","image":"mcr.microsoft.com/devcontainers/typescript-node:24","postCreateCommand":"cd apps/control-plane && npm install -g pnpm@11.25.0 && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium","forwardPorts":[3000]}

@@ -4,6 +4,7 @@ for (const width of [320, 1280]) {
   test("Playground at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
     await page.goto("/");
+    await page.getByLabel("Glass appearance").selectOption("regular");
     const run = page.getByRole("button", { name: "Run request" });
     await page.getByLabel("Message").fill("x".repeat(512));
     await run.click();
@@ -32,6 +33,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(colorScheme + " theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/");
+    await page.getByLabel("Glass appearance").selectOption("regular");
     await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme);
     await page.getByLabel("Message").press("Enter");
     await expect(page.getByRole("status")).toContainText("#1");
@@ -42,4 +44,23 @@ for (const colorScheme of ["light", "dark"] as const) {
         .map((v) => v.id),
     ).toEqual([]);
   });
+}
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const variant of ["clear", "tinted"]) {
+    test(colorScheme + " " + variant, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await page.getByLabel("Glass appearance").selectOption(variant);
+      await expect(page.locator("header")).toHaveAttribute(
+        "data-glass",
+        variant,
+      );
+      const report = await new AxeBuilder({ page }).analyze();
+      expect(
+        report.violations
+          .filter((v) => ["critical", "serious"].includes(v.impact ?? ""))
+          .map((v) => v.id),
+      ).toEqual([]);
+    });
+  }
 }

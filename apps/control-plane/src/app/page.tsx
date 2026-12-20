@@ -1,4 +1,5 @@
 "use client";
+import { GlassEffectContainer } from "./glass";
 import { useState } from "react";
 import {
   Layers,
@@ -74,9 +75,9 @@ export default function Home() {
     );
   return (
     <main>
-      <header>
+      <GlassEffectContainer>
         <Layers size={28} />
-        AetherMCP Cloud<span className="mode">Demo mode</span>
+        AetherMCP<span className="mode">Demo mode</span>
         <button
           aria-expanded={open}
           onClick={() => toggle(!open)}
@@ -85,7 +86,7 @@ export default function Home() {
           {open ? <X /> : <History />}
           <span>History</span>
         </button>
-      </header>
+      </GlassEffectContainer>
       {open && (
         <aside>
           <h2>Request history</h2>

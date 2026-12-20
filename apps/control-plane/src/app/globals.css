@@ -81,12 +81,12 @@ body {
     var(--sky);
   min-height: 100dvh;
   font-optical-sizing: auto;
-  font-variant-numeric: tabular-nums;
   font:
     16px/1.5 -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 main {
   width: min(1120px, 92%);
@@ -337,5 +337,84 @@ footer {
       auto 430px,
       cover;
     background-position: left top;
+  }
+}
+header[data-glass] {
+  --film: var(--control);
+  padding: 8px 12px 8px 20px;
+  background: var(--paper);
+  border-radius: 36px;
+  box-shadow:
+    0 8px 28px #0a225416,
+    inset 0 1px 1px #ffffff80;
+  transition: background-color 220ms ease-out;
+}
+header[data-glass="clear"] {
+  --film: color-mix(in oklch, var(--paper) 62%, transparent);
+}
+header[data-glass="tinted"] {
+  --film: color-mix(in oklch, var(--control) 85%, var(--blue));
+}
+header[data-tier="blur"],
+header[data-tier="optical"] {
+  background: var(--film);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+header[data-tier="optical"] {
+  backdrop-filter: url(#frost) blur(12px) saturate(145%);
+  background-image: radial-gradient(
+    160px 4px at var(--rim, 30%) 0,
+    white,
+    transparent
+  );
+}
+header button,
+header .mode,
+header .material {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+}
+header .material {
+  position: relative;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  cursor: pointer;
+}
+.material select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+}
+.material:focus-within {
+  outline: 3px solid var(--blue);
+}
+header button:hover,
+.material:hover {
+  background: var(--line);
+}
+@media (max-width: 480px) {
+  header[data-glass] {
+    padding: 4px 6px 4px 12px;
+    gap: 2px;
+  }
+  header > svg {
+    width: 22px;
+    margin-right: 4px;
+  }
+  .mode {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header[data-glass] {
+    transition: none;
   }
 }

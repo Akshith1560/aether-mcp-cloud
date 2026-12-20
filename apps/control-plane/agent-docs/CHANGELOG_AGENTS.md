@@ -15,3 +15,11 @@ transparency rules load with the initial stylesheet. No script is required
 for OS preference matching. Build, typecheck, lint, four unit cases and
 four browser cases passed. Keyboard submission and Axe checks covered
 both color schemes. Manual theme overrides are deferred to Control Center.
+
+## Phase 2 · Navigation glass
+
+Added regular, tinted and clear header treatments. Capability checks select
+solid, backdrop blur or SVG displacement with pointer highlights. The
+container transitions color only. Shape morphing and GPU profiling are
+still open. Eight Chromium tests passed including six color/material Axe
+combinations. Production build, typecheck, lint and four unit tests passed.

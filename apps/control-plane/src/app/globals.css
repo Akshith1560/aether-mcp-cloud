@@ -635,3 +635,84 @@ header > button:not(:first-of-type) {
     flex-wrap: wrap;
   }
 }
+.connect {
+  max-width: 860px;
+}
+.connect a,
+.connect-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  min-height: 44px;
+  font-weight: 600;
+}
+.connect header a {
+  margin-left: auto;
+}
+.connect .hero p {
+  max-width: 400px;
+}
+.connect article {
+  padding: clamp(16px, 4vw, 32px);
+}
+.clients,
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.clients button {
+  padding: 0 14px;
+  font-size: 14px;
+}
+.clients button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.connect label {
+  display: block;
+  height: auto;
+  background: none;
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.connect input {
+  width: 100%;
+}
+.connect p {
+  font-size: 15px;
+}
+.connect h2 {
+  margin: 28px 0 12px;
+}
+.connect pre {
+  background: var(--wash);
+  padding: 16px;
+  border-radius: 16px;
+}
+.actions {
+  margin-top: 24px;
+  gap: 24px;
+}
+.actions .run {
+  margin-left: 0;
+}
+.connect svg {
+  width: 18px;
+}
+@media (max-width: 720px) {
+  .connect .hero {
+    margin-top: 32px;
+    text-align: left;
+  }
+  .connect header {
+    letter-spacing: 0;
+  }
+  .connect header a {
+    font-size: 13px;
+  }
+}

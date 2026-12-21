@@ -111,3 +111,17 @@ Open History to search by tool name, message or request number. Restoring
 a past exchange displays its original request and simulated response.
 The editor keeps request contents in tab memory until reload. Never paste
 credentials or private data into the playground.
+
+### Client configuration
+
+Open **Connect a client** from the playground footer or visit `/connect`.
+Enter the HTTPS origin of a trusted server or its exact `/mcp` address.
+Choose a client and copy the generated snippet. Downloaded files are
+templates to merge into your existing settings. Never overwrite a client
+configuration without checking it first.
+
+The generator runs entirely in the loaded tab. It does not probe the host,
+issue credentials or configure an account. The Antigravity template needs
+a private token substitution. Claude Code requires a server with OAuth.
+The browser demo cannot be used as a live MCP endpoint. Client templates
+have automated format checks but still need live interoperability testing.

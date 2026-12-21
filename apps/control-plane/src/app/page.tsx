@@ -162,6 +162,14 @@ export default function Home() {
             ) : (
               "Ready to run"
             )}
+            <a
+              className="connect-link"
+              href="/connect"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Connect a client ↗
+            </a>
             <span>JSON-RPC 2.0</span>
           </footer>
         </article>

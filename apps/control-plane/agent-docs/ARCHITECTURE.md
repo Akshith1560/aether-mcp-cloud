@@ -30,3 +30,13 @@ Command selection edits the operation without dispatch. The settings
 dialog uses the page's preferences to update root CSS variables, glass
 treatment and spatial mark availability. Operating system high contrast
 and reduced motion remain in effect.
+
+## Connect
+
+The footer opens /connect in a separate tab so the in-memory request
+history survives configuration work. Only HTTPS origins with an optional
+fixed MCP path are accepted. Userinfo, query strings and fragments are
+excluded. Host parsing here is for text generation only. It grants no
+permission for a backend HTTP client to connect. The templates use an
+environment reference, a credential prompt, a placeholder or client-managed
+OAuth. No server is contacted to validate credentials.

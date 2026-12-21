@@ -48,3 +48,11 @@ preferences and a small-screen layout. The production build, six unit
 tests and fourteen browser tests passed. Search and settings are available
 from the header at every width. Preferences are in memory. A dedicated
 mobile tab bar and multi-page navigation are still pending.
+
+## Phase 6 · Client setup increment
+
+Added a local template generator for five clients and an offline browser
+test of the VS Code download at 320px. Seventeen unit and fifteen browser
+tests passed. The generator has no access to credentials and makes no
+requests to entered hosts. Client interoperability, live dashboard,
+key management and job monitoring remain open.

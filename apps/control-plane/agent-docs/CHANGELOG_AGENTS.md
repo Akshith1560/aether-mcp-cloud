@@ -33,3 +33,10 @@ a demand-driven frame loop. Reduced motion and limited devices retain CSS.
 exit, unavailable context and reduced motion. No real-device frame-rate
 certification has been performed. The hosted WebGL test skips when the
 runner cannot create an accelerated context.
+
+## Phase 4 · History and interaction primitives
+
+Searchable Vaul history, Motion reduced-motion policy, Sonner clipboard
+feedback, shared dialog and input controls, pluralized counts and seven-day
+timestamps. Six unit and twelve browser cases passed. The cold WebGL
+initialization assertion now allows 15 seconds on slower runners.

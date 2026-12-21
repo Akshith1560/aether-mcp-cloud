@@ -1,0 +1,24 @@
+import { test, expect } from "@playwright/test";
+test("search, restore and dismiss with keyboard", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Request history" });
+  const message = page.getByLabel("Message");
+  await message.fill("Mercury");
+  await message.press("Enter");
+  await message.fill("Orion");
+  await message.press("Enter");
+  await trigger.click();
+  const query = page.getByLabel("Search history");
+  await query.fill("Saturn");
+  await expect(page.getByText("No matching requests.")).toBeVisible();
+  await query.fill("mercury");
+  await expect(page.getByText("#2 · system.echo")).toHaveCount(0);
+  await page.getByText("#1 · system.echo").click();
+  await expect(message).toHaveValue("Mercury");
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await expect(query).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});

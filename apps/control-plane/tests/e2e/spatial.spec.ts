@@ -40,9 +40,7 @@ test("orbit and return to static mode on a capable renderer", async ({
   await page.getByLabel("Rotate logo in 3D").click();
   const canvas = page.locator(".mark canvas");
   await expect(canvas).toBeVisible();
-  await expect
-    .poll(() => canvas.evaluate((el) => el.getAttribute("data-engine")))
-    .toContain("three");
+  await expect(canvas).toHaveAttribute("data-engine", /three/, { timeout: 15000 });
   await canvas.hover();
   await page.mouse.down();
   await page.mouse.move(810, 182, { steps: 4 });

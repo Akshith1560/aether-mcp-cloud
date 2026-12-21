@@ -173,10 +173,11 @@ method `none`. Use authorization code with S256 PKCE at `/oauth/authorize`.
 Verify the origin, callback and scopes before approving a connection.
 Consent requests expire after five minutes. Codes are single-use and
 expire after 60 seconds. Exchange at `/oauth/token`. Access tokens last
-15 minutes. Refresh tokens rotate on use and expire after 24 hours.
-`/oauth/revoke` invalidates the submitted token only. Revoke both tokens
-to close a session. This implementation does not yet revoke a whole
-refresh family on reuse. It is intended for development.
+up to 15 minutes. Refresh tokens rotate on use. All tokens from one
+approval expire at most 24 hours after the initial exchange. Reusing a
+spent refresh token or calling `/oauth/revoke` with a valid token invalidates
+the whole grant, including its rotated tokens. Serialize refreshes per
+client session. This service is intended for development.
 
 Call `await gate.check(header, required_scope, oauth=provider)` using the
 provider initialized for the same deployment. The owner's quota is shared

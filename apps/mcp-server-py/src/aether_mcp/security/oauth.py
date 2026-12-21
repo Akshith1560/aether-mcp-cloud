@@ -25,6 +25,15 @@ class Pending(BaseModel):
     params: AuthorizationParams
 
 
+class StoredGrant(BaseModel):
+    client_id: str
+    scopes: list[str]
+    resource: str
+    expires_at: int
+    family: str
+    deadline: int
+
+
 class Provider(
     OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken, AccessToken]
 ):
@@ -127,68 +136,106 @@ class Provider(
             or not await self.store.get("code", authorization_code.code, consume=True)
         ):
             raise TokenError("invalid_grant")
-        return await self.issue(client.client_id, authorization_code.scopes)
+        family = secrets.token_urlsafe(32)
+        deadline = int(time.time()) + 86400
+        await self.store.put("family", family, client.client_id, 86400)
+        return await self._issue(
+            client.client_id, authorization_code.scopes, family, deadline
+        )
 
-    async def issue(self, client_id: str, scopes: list[str]) -> OAuthToken:
+    async def _issue(
+        self, client_id: str, scopes: list[str], family: str, deadline: int
+    ) -> OAuthToken:
         if not set(scopes) <= set(self.scopes):
             raise TokenError("invalid_scope")
         now = int(time.time())
+        remaining = deadline - now
+        if remaining <= 0:
+            raise TokenError("invalid_grant")
+        lifetime = min(900, remaining)
         access = secrets.token_urlsafe(32)
         refresh = secrets.token_urlsafe(48)
-        for kind, secret, ttl in [("access", access, 900), ("refresh", refresh, 86400)]:
-            record = AccessToken(
-                token="",
+        for kind, secret, ttl in [
+            ("access", access, lifetime),
+            ("refresh", refresh, remaining),
+        ]:
+            record = StoredGrant(
+                family=family,
+                deadline=deadline,
                 scopes=scopes,
                 client_id=client_id,
                 resource=self.resource,
                 expires_at=now + ttl,
             )
             await self.store.put(kind, secret, record.model_dump_json(), ttl)
+        # Retain the mapping until expiry so a second redemption revokes
+        # every descendant, even if another replica processed the first.
+        await self.store.put("ticket", refresh, "unused", remaining)
         return OAuthToken(
             access_token=access,
             refresh_token=refresh,
-            expires_in=900,
+            expires_in=lifetime,
             scope=" ".join(scopes),
         )
 
-    async def load_access_token(self, token: str) -> AccessToken | None:
-        raw = await self.store.get("access", token)
+    async def _lookup(self, kind: str, token: str) -> StoredGrant | None:
+        raw = await self.store.get(kind, token)
         if not raw:
             return None
-        access = AccessToken.model_validate_json(raw)
+        grant = StoredGrant.model_validate_json(raw)
         if (
-            access.resource != self.resource
-            or (access.expires_at or 0) <= time.time()
-            or not set(access.scopes) <= set(self.scopes)
+            grant.resource != self.resource
+            or grant.expires_at <= time.time()
+            or not set(grant.scopes) <= set(self.scopes)
+            or await self.store.get("family", grant.family) != grant.client_id
         ):
             return None
-        return access.model_copy(update={"token": token})
+        return grant
+
+    async def load_access_token(self, token: str) -> AccessToken | None:
+        grant = await self._lookup("access", token)
+        if not grant:
+            return None
+        return AccessToken(
+            token=token,
+            client_id=grant.client_id,
+            scopes=grant.scopes,
+            resource=grant.resource,
+            expires_at=grant.expires_at,
+        )
 
     async def load_refresh_token(
         self, client: Client, refresh_token: str
     ) -> RefreshToken | None:
-        raw = await self.store.get("refresh", refresh_token)
-        if not raw:
+        grant = await self._lookup("refresh", refresh_token)
+        if not grant or client.client_id != grant.client_id:
             return None
-        saved = RefreshToken.model_validate_json(raw)
-        if saved.client_id != client.client_id or saved.resource != self.resource:
-            return None
-        return saved.model_copy(update={"token": refresh_token})
+        return RefreshToken(
+            token=refresh_token,
+            client_id=grant.client_id,
+            scopes=grant.scopes,
+            resource=grant.resource,
+            expires_at=grant.expires_at,
+        )
 
     async def exchange_refresh_token(
         self, client: Client, refresh_token: RefreshToken, scopes: list[str]
     ) -> OAuthToken:
+        grant = await self._lookup("refresh", refresh_token.token)
         if (
-            refresh_token.client_id != client.client_id
-            or not set(scopes) <= set(refresh_token.scopes)
-            or not await self.store.get("refresh", refresh_token.token, consume=True)
+            not grant
+            or grant.client_id != client.client_id
+            or not set(scopes) <= set(grant.scopes)
         ):
             raise TokenError("invalid_grant")
-        return await self.issue(client.client_id, scopes)
+        if not await self.store.get("ticket", refresh_token.token, consume=True):
+            await self.store.get("family", grant.family, consume=True)
+            raise TokenError("invalid_grant")
+        return await self._issue(client.client_id, scopes, grant.family, grant.deadline)
 
     async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
-        await self.store.get(
-            "access" if isinstance(token, AccessToken) else "refresh",
-            token.token,
-            consume=True,
+        grant = await self._lookup(
+            "access" if isinstance(token, AccessToken) else "refresh", token.token
         )
+        if grant and grant.client_id == token.client_id:
+            await self.store.get("family", grant.family, consume=True)

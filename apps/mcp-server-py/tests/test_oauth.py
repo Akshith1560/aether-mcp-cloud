@@ -66,6 +66,16 @@ async def test_authorization_flow() -> None:
             "redirect_uri": callback,
             "resource": origin + "/mcp",
         }
+        denied_request = await c.get("/oauth/authorize", params=params)
+        denied = await c.post(
+            denied_request.headers["location"],
+            data={"decision": "deny"},
+            headers={"Origin": origin},
+        )
+        assert parse_qs(urlsplit(denied.headers["location"]).query) == {
+            "state": ["xyz"],
+            "error": ["access_denied"],
+        }
         auth = await c.get("/oauth/authorize", params=params)
         consent = auth.headers["location"]
         assert consent.startswith(origin + "/oauth/consent?")
@@ -111,8 +121,18 @@ async def test_authorization_flow() -> None:
             "refresh_token": tokens["refresh_token"],
         }
         assert (await post({**refresh, "scope": "write"})).status_code == 400
-        assert (await post(refresh)).status_code == 200
+        rotated = (await post(refresh)).json()
+        assert await provider.load_access_token(rotated["access_token"])
         assert (await post(refresh)).status_code == 400
+        assert await provider.load_access_token(rotated["access_token"]) is None
+        assert (
+            await post({**refresh, "refresh_token": rotated["refresh_token"]})
+        ).status_code == 400
+        fresh = await c.get("/oauth/authorize", params=params)
+        approved = await c.post(fresh.headers["location"], data=data, headers=headers)
+        another = parse_qs(urlsplit(approved.headers["location"]).query)["code"][0]
+        access = (await post({**exchange, "code": another})).json()["access_token"]
+        assert await provider.load_access_token(access)
         assert (
             await c.post("/oauth/revoke", data={"client_id": client, "token": access})
         ).status_code == 200
@@ -162,3 +182,14 @@ async def test_redis_consume_once() -> None:
             a.get("code", code, consume=True), b.get("code", code, consume=True)
         )
         assert records.count("record") == 1 and records.count(None) == 1
+
+
+@pytest.mark.asyncio
+async def test_expired_grants_are_not_consumed() -> None:
+    from aether_mcp.storage.grants import Grants
+
+    store = Grants(origin)
+    nonce = secrets.token_urlsafe()
+    await store.put("pending", nonce, "expired", 0)
+    assert await store.get("pending", nonce) is None
+    assert await store.get("pending", nonce, consume=True) is None

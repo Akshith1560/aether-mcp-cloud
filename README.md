@@ -94,7 +94,20 @@ enter a message and run it. Switch to tools/list to see the sample schemas.
 History restores requests until reload. All responses come from a browser
 simulation. Use sample data only. Set the Vercel root to `apps/control-plane`.
 
-The header sliders switch between regular, clear and tinted glass.
+Control Center switches between regular, clear and tinted glass.
 On capable devices, select **Rotate logo in 3D** and drag the layers.
 Select **Show static logo** to return. Reduced motion keeps the static
 version. This is a visual feature with no effect on the JSON-RPC demo.
+
+### Playground shortcuts
+
+Press **⌘K** or **Ctrl+K** to search tools and commands. Press Enter to
+choose the first match, or Escape to close. Choosing a tool changes the
+editor without executing a request. The sliders button opens Control
+Center with theme, glass, JSON size, reduced motion and static logo options.
+System accessibility preferences still apply. Settings reset on reload.
+
+Open History to search by tool name, message or request number. Restoring
+a past exchange displays its original request and simulated response.
+The editor keeps request contents in tab memory until reload. Never paste
+credentials or private data into the playground.

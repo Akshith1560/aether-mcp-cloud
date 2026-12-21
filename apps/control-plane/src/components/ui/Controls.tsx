@@ -1,5 +1,10 @@
 "use client";
-import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { X } from "lucide-react";
 
 export function Dialog({
@@ -12,9 +17,10 @@ export function Dialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!;
     node.showModal();
+    node.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
     return () => node.close();
   }, []);
   return (

@@ -12,7 +12,7 @@ function Plates() {
   );
 }
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: Plates });
-export function Mark() {
+export function Mark({ minimal }: { minimal: boolean }) {
   const [active, setActive] = useState(false);
   const [enabled, enable] = useState(false);
   const [failed, fail] = useState(false);
@@ -34,8 +34,12 @@ export function Mark() {
   }, []);
   return (
     <div className="mark">
-      {active && !failed ? <Scene fallback={<Plates />} /> : <Plates />}
-      {enabled && !failed && (
+      {!minimal && active && !failed ? (
+        <Scene fallback={<Plates />} />
+      ) : (
+        <Plates />
+      )}
+      {!minimal && enabled && !failed && (
         <button
           type="button"
           title={active ? "Show static logo" : "Rotate logo in 3D"}

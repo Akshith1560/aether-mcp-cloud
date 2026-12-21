@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { SlidersHorizontal } from "lucide-react";
+
 import { capability } from "../lib/glass/capability";
 
 export function SvgRefractionDefs() {
@@ -69,26 +69,17 @@ export function LiquidGlassSurface({
   );
 }
 
-export function GlassEffectContainer({ children }: { children: ReactNode }) {
-  const [variant, change] = useState<"regular" | "clear" | "tinted">("regular");
+export function GlassEffectContainer({
+  children,
+  variant,
+}: {
+  children: ReactNode;
+  variant: "regular" | "clear" | "tinted";
+}) {
   return (
     <>
       <SvgRefractionDefs />
-      <LiquidGlassSurface variant={variant}>
-        {children}
-        <label className="material" title="Glass appearance">
-          <SlidersHorizontal />
-          <select
-            aria-label="Glass appearance"
-            value={variant}
-            onChange={(e) => change(e.target.value as typeof variant)}
-          >
-            <option value="regular">Regular</option>
-            <option value="clear">Clear</option>
-            <option value="tinted">Tinted</option>
-          </select>
-        </label>
-      </LiquidGlassSurface>
+      <LiquidGlassSurface variant={variant}>{children}</LiquidGlassSurface>
     </>
   );
 }

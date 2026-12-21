@@ -22,7 +22,7 @@
   --control: oklch(100% 0 0 / 0.78);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --ink: oklch(97% 0.01 260);
     --muted: oklch(82% 0.03 260);
@@ -39,6 +39,23 @@
     );
     --control: oklch(24% 0.03 262 / 0.9);
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: oklch(97% 0.01 260);
+  --muted: oklch(82% 0.03 260);
+  --paper: oklch(21% 0.032 264);
+  --line: oklch(35% 0.04 264);
+  --wash: oklch(26% 0.04 264);
+  --blue: oklch(79% 0.12 258);
+  --green: oklch(83% 0.12 172);
+  --sky: linear-gradient(
+    155deg,
+    oklch(16% 0.04 260),
+    oklch(29% 0.085 262) 52%,
+    oklch(14% 0.03 260)
+  );
+  --control: oklch(24% 0.03 262 / 0.9);
 }
 @media (prefers-contrast: more) {
   :root {
@@ -114,7 +131,7 @@ header > svg,
 footer svg {
   color: var(--blue);
 }
-header button,
+header > button,
 .mode {
   border: 1px solid white;
   background: var(--control);
@@ -150,7 +167,7 @@ label svg,
 footer svg {
   width: 18px;
 }
-header button,
+header > button:first-of-type,
 .run,
 footer span,
 .row small {
@@ -169,23 +186,13 @@ p {
   margin-top: 12px;
   color: var(--muted);
 }
-article,
-aside {
+article {
   background: var(--paper);
   border-radius: var(--radius-panel);
   box-shadow:
     0 24px 70px #19336f21,
     0 2px 5px #19336f0a;
   overflow: hidden;
-}
-aside {
-  position: absolute;
-  right: 4%;
-  width: min(320px, 92%);
-  max-height: 55dvh;
-  overflow: auto;
-  padding: 24px;
-  z-index: 3;
 }
 form {
   padding: 24px;
@@ -260,7 +267,7 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font:
-    14px/1.7 ui-monospace,
+    var(--json-size, 14px)/1.7 ui-monospace,
     monospace;
   max-height: 400px;
   overflow: auto;
@@ -290,10 +297,10 @@ footer {
   .hero {
     margin: 40px 0 24px;
   }
-  header button span {
+  header > button span {
     display: none;
   }
-  header button {
+  header > button {
     padding: 0;
   }
   header {
@@ -368,35 +375,13 @@ header[data-tier="optical"] {
     transparent
   );
 }
-header button,
-header .mode,
-header .material {
+header > button,
+header .mode {
   background: transparent;
   border: none;
   color: var(--ink);
 }
-header .material {
-  position: relative;
-  padding: 0;
-  width: 44px;
-  height: 44px;
-  justify-content: center;
-  cursor: pointer;
-}
-.material select {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  margin: 0;
-  width: 44px;
-  height: 44px;
-  opacity: 0;
-}
-.material:focus-within {
-  outline: 3px solid var(--blue);
-}
-header button:hover,
-.material:hover {
+header > button:hover {
   background: var(--line);
 }
 @media (max-width: 480px) {
@@ -569,5 +554,84 @@ dialog.palette input {
   [data-sonner-toast] {
     animation: none !important;
     transition: none !important;
+  }
+}
+dialog.palette {
+  margin: auto;
+  max-height: 88dvh;
+  overflow: auto;
+  width: min(92vw, 480px);
+}
+.palette .sheet-heading {
+  margin-bottom: 12px;
+}
+.palette label,
+.toggle {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  width: 100%;
+  padding: 0 12px;
+  gap: 8px;
+}
+.palette select {
+  appearance: auto;
+  padding: 0;
+  margin: 0;
+  max-width: 50%;
+}
+.palette input[type="range"] {
+  width: 40%;
+  flex: none;
+  padding: 0;
+  accent-color: var(--blue);
+}
+.toggle span {
+  background: var(--muted);
+  border-radius: 16px;
+  padding: 3px;
+  width: 42px;
+}
+.toggle span:after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.toggle[aria-checked="true"] span {
+  background: var(--blue);
+}
+.toggle[aria-checked="true"] span:after {
+  transform: translateX(16px);
+}
+header > button:not(:first-of-type) {
+  padding: 0;
+}
+[data-motion="reduce"] * {
+  animation: none !important;
+  transition: none !important;
+}
+[data-motion="reduce"] button:active {
+  transform: none;
+}
+[data-motion="reduce"] header[data-tier] {
+  background-image: none;
+}
+@media (max-width: 410px) {
+  header > svg {
+    display: none;
+  }
+  .mode {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+  header[data-glass] {
+    font-size: 13px;
+  }
+  .palette label {
+    height: auto;
+    min-height: 48px;
+    flex-wrap: wrap;
   }
 }

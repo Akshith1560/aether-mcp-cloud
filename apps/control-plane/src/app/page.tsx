@@ -4,7 +4,8 @@ import { Toaster, toast } from "sonner";
 import { HistorySheet, type Entry } from "../components/ui/History";
 import { Mark } from "../components/spatial/Mark";
 import { GlassEffectContainer } from "./glass";
-import { useState } from "react";
+import { Commands, defaults } from "../components/ui/Commands";
+import { useEffect, useState } from "react";
 import {
   Layers,
   Play,
@@ -60,6 +61,13 @@ function Panel({ title, data }: { title: string; data: unknown }) {
   );
 }
 export default function Home() {
+  const [prefs, update] = useState(defaults);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = prefs.theme;
+    root.dataset.motion = prefs.reduced ? "reduce" : "system";
+    root.style.setProperty("--json-size", prefs.size + "px");
+  }, [prefs]);
   const [action, choose] = useState<Action>("system.echo"),
     [message, write] = useState("Hello, Aether!"),
     [history, save] = useState<Entry[]>([]);
@@ -73,10 +81,10 @@ export default function Home() {
       </main>
     );
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={prefs.reduced ? "always" : "user"}>
       <Toaster theme="system" position="bottom-center" />
       <main>
-        <GlassEffectContainer>
+        <GlassEffectContainer variant={prefs.glass}>
           <Layers size={28} />
           AetherMCP<span className="mode">Demo mode</span>
           <HistorySheet
@@ -87,9 +95,17 @@ export default function Home() {
               write(item.params?.arguments.message ?? "");
             }}
           />
+          <Commands
+            prefs={prefs}
+            update={update}
+            select={(value) => {
+              choose(value);
+              show(null);
+            }}
+          />
         </GlassEffectContainer>
         <div className="hero">
-          <Mark />
+          <Mark minimal={prefs.staticLogo || prefs.reduced} />
           <h1>MCP Playground</h1>
           <p>Explore tool calls in a browser-only sandbox.</p>
         </div>

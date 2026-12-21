@@ -8,3 +8,7 @@ selects opaque controls. The theme follows the OS without client-side storage.
 
 The spacing unit is 8px. Controls use a 14px radius and the editor uses
 28px. Numbers use tabular spacing where the system font supports it.
+
+Control Center can override light or dark mode for this tab until reload.
+Increased contrast takes precedence over both. The JSON size preference
+uses --json-size, with an inclusive range of 14 to 22 CSS pixels.

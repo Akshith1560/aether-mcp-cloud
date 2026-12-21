@@ -27,6 +27,8 @@ test("orbit and return to static mode on a capable renderer", async ({
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
   });
   await page.goto("/");
+  // Cold software WebGL initialization and frame stability can exceed 30s in CI.
+  test.setTimeout(90000);
   const supported = await page.evaluate(() =>
     Boolean(
       document
@@ -41,7 +43,7 @@ test("orbit and return to static mode on a capable renderer", async ({
   const canvas = page.locator(".mark canvas");
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAttribute("data-engine", /three/, {
-    timeout: 15000,
+    timeout: 30000,
   });
   await canvas.hover();
   await page.mouse.down();

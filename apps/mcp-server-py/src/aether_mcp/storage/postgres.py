@@ -10,6 +10,28 @@ async def migrate(pool: AsyncConnectionPool) -> None:
     async with pool.connection() as conn:
         await conn.execute("SELECT pg_advisory_xact_lock(72832103)")
         await conn.execute("""
+            CREATE TABLE IF NOT EXISTS aether_notes (
+                project text NOT NULL, note_key text NOT NULL, body text NOT NULL,
+                tokens tsvector GENERATED ALWAYS AS (to_tsvector('simple',body)) STORED,
+                PRIMARY KEY(project,note_key)
+            )
+        """)
+        await conn.execute(
+            "CREATE INDEX IF NOT EXISTS aether_terms ON aether_notes USING gin(tokens)"
+        )
+        vector = await (
+            await conn.execute("SELECT 1 FROM pg_extension WHERE extname='vector'")
+        ).fetchone()
+        if vector:
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS aether_embeddings (
+                    project text NOT NULL, note_key text NOT NULL,
+                    model text NOT NULL, embedding vector NOT NULL,
+                    PRIMARY KEY(project,note_key),
+                    FOREIGN KEY(project,note_key) REFERENCES aether_notes ON DELETE CASCADE
+                )
+            """)
+        await conn.execute("""
             CREATE TABLE IF NOT EXISTS aether_decisions (
                 request_id uuid PRIMARY KEY,
                 recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),

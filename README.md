@@ -125,3 +125,19 @@ issue credentials or configure an account. The Antigravity template needs
 a private token substitution. Claude Code requires a server with OAuth.
 The browser demo cannot be used as a live MCP endpoint. Client templates
 have automated format checks but still need live interoperability testing.
+
+## Project memory
+
+The PostgreSQL migration also creates a full-text index on project notes.
+For optional cosine similarity, have an administrator enable the vector
+extension in the target database and rerun the migration. The migration
+does not install extensions. Grant the runtime role SELECT, INSERT and
+UPDATE on aether_notes and SELECT, INSERT, UPDATE and DELETE on
+aether_embeddings when present.
+
+Construct Memory with a trusted project ID derived from authorization.
+Supply an Embedding with the same model and dimension for storage and
+retrieval, or omit it to use PostgreSQL full-text search. Replacing a note
+without a vector removes its old embedding. These are storage APIs. They
+do not contact an embedding service. Set TEST_PGVECTOR=1 with a disposable
+test database to exercise extension creation and similarity search.

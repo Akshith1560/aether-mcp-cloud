@@ -182,3 +182,20 @@ client session. This service is intended for development.
 Call `await gate.check(header, required_scope, oauth=provider)` using the
 provider initialized for the same deployment. The owner's quota is shared
 across clients. Only the deployment's configured scopes can be granted.
+
+## Read-only reports
+
+Construct `Reports` with a separate, read-only PostgreSQL connection pool
+and a frozen set of allowed (schema, relation) pairs. Use a non-owner
+role with SELECT only on reviewed reporting views and USAGE on their
+schemas. Exclude private application tables, untrusted functions and
+unreviewed views. The allowlist works at relation level. Enforce column
+and tenant restrictions in the database.
+
+`sql_query_readonly` supports a restricted SELECT grammar and plain
+EXPLAIN SELECT. Qualify relations, omit semicolons and bind scalar values
+as `$1`, `$2`, etc. Default limits are 100 rows and 5 seconds, with a
+maximum of 500 rows. The result includes columns, rows and a truncation
+flag. `sql_schema_introspect` returns readable columns, indexes and foreign
+key targets within the same allowlist. Both run inside rollback-only
+read-only transactions. These are Python components pending MCP wiring.

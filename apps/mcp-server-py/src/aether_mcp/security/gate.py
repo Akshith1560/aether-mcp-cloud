@@ -7,6 +7,7 @@ from redis.asyncio import Redis
 
 from aether_mcp.config import Scope, Settings
 from aether_mcp.security.auth import authorize
+from aether_mcp.security.oauth import Provider
 from aether_mcp.security.rate_limit import Window
 from aether_mcp.storage.audit import Audit, Decision
 from aether_mcp.storage.postgres import persist
@@ -44,10 +45,24 @@ class Gate:
         if self.pool is not None:
             await persist(self.pool, request_id, scope, decision)
 
-    async def check(self, header: str, required: Scope) -> UUID:
+    async def check(
+        self, header: str, required: Scope, *, oauth: Provider | None = None
+    ) -> UUID:
         request_id = uuid4()
         try:
-            authorize(header, required, self.settings)
+            scheme, _, token = header.partition(" ")
+            access = (
+                await oauth.load_access_token(token)
+                if oauth and scheme.lower() == "bearer" and token
+                else None
+            )
+            if access is None:
+                authorize(header, required, self.settings)
+            elif (
+                required not in access.scopes
+                or required not in self.settings.scopes.split(",")
+            ):
+                raise PermissionError("Missing scope")
         except PermissionError:
             await self.record(request_id, required, "denied")
             raise

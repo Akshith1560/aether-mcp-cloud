@@ -38,7 +38,7 @@ transport must connect to a validated address and repeat checks on redirects.
 
 ## Roadmap
 
-1. Finish the security and storage layer with OAuth and pgvector.
+1. Harden the standalone OAuth service and project memory for deployment.
 2. Add tools, resources and prompts for APIs, GitHub, databases and media jobs.
 3. Serve MCP over Streamable HTTP and verify client compatibility.
 4. Build the TypeScript edge service and web control plane.
@@ -141,3 +141,43 @@ retrieval, or omit it to use PostgreSQL full-text search. Replacing a note
 without a vector removes its old embedding. These are storage APIs. They
 do not contact an embedding service. Set TEST_PGVECTOR=1 with a disposable
 test database to exercise extension creation and similarity search.
+
+## Single-owner OAuth service
+
+Run the authorization component independently from `apps/mcp-server-py`.
+The MCP resource at `/mcp` is still under development. The authorization
+service alone cannot run tools.
+
+1. Generate a high-entropy owner key in a password manager. Set
+   `AETHER_KEY_HASH` to its lowercase SHA-256 hex digest. Keep the raw
+   key private. It can both approve grants and authenticate direct calls.
+2. Set `AETHER_ORIGIN` to the public HTTPS origin without a path. Set
+   `AETHER_CALLBACKS` to a comma-separated list of exact trusted callback
+   URLs. Use HTTPS or an HTTP loopback IP with the client's fixed port.
+   Queries, fragments and wildcards are unsupported.
+3. Set `AETHER_SCOPES` explicitly and keep permissions minimal. Use Redis
+   6.2+ with GETDEL for multiple replicas. Without Redis, a restart loses
+   registrations and grants, and all requests must reach the same process.
+4. Run behind a trusted TLS proxy. Disable URL query and body logging at
+   every layer. Apply ingress rate limits to registration and consent.
+
+```sh
+PYTHONPATH=src uv run --locked uvicorn aether_mcp.auth_service:create_app \
+  --factory --no-access-log --host 0.0.0.0 --port "${PORT:-8000}"
+```
+
+Discover the issuer at `/.well-known/oauth-authorization-server/oauth`
+and resource metadata at `/.well-known/oauth-protected-resource/mcp`.
+Public clients register at `/oauth/register` with token endpoint auth
+method `none`. Use authorization code with S256 PKCE at `/oauth/authorize`.
+Verify the origin, callback and scopes before approving a connection.
+Consent requests expire after five minutes. Codes are single-use and
+expire after 60 seconds. Exchange at `/oauth/token`. Access tokens last
+15 minutes. Refresh tokens rotate on use and expire after 24 hours.
+`/oauth/revoke` invalidates the submitted token only. Revoke both tokens
+to close a session. This implementation does not yet revoke a whole
+refresh family on reuse. It is intended for development.
+
+Call `await gate.check(header, required_scope, oauth=provider)` using the
+provider initialized for the same deployment. The owner's quota is shared
+across clients. Only the deployment's configured scopes can be granted.

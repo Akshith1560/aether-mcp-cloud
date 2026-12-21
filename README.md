@@ -199,3 +199,25 @@ maximum of 500 rows. The result includes columns, rows and a truncation
 flag. `sql_schema_introspect` returns readable columns, indexes and foreign
 key targets within the same allowlist. Both run inside rollback-only
 read-only transactions. These are Python components pending MCP wiring.
+
+### Tool registration
+
+Create a single `Registry(gate, oauth=provider)` per authorized project.
+Use `register_database(registry, reports=reports, memory=memory)` to
+enable the following operations. Omitting either backend removes its
+tools. Bind the project and reporting allowlist on the server, independently
+of caller arguments.
+
+| Operation | Required scope | Input |
+| --- | --- | --- |
+| `sql_schema_introspect` | read | Empty object |
+| `sql_query_readonly` | read | Statement, optional parameters, limit and timeout_ms |
+| `memory_upsert` | write | Key, body and optional embedding |
+| `memory_semantic_search` | read | Query, optional limit and embedding |
+
+Dispatch with `await registry.run(name, arguments, authorization_header)`.
+The result includes a request ID and duration. Tool completion events go
+to the audit stream. Their request IDs correlate with gate decisions.
+Caller and argument fingerprints use a random registry-local HMAC key.
+They cannot correlate calls across restarts or replicas. The PostgreSQL
+audit table stores gate decisions only. An MCP transport is still pending.

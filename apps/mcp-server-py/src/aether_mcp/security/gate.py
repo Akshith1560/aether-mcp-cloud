@@ -48,7 +48,17 @@ class Gate:
     async def check(
         self, header: str, required: Scope, *, oauth: Provider | None = None
     ) -> UUID:
-        request_id = uuid4()
+        return await self.check_request(uuid4(), header, required, oauth=oauth)
+
+    async def check_request(
+        self,
+        request_id: UUID,
+        header: str,
+        required: Scope,
+        *,
+        oauth: Provider | None = None,
+    ) -> UUID:
+        """Use a fresh server-generated ID to correlate decisions and tool outcomes."""
         try:
             scheme, _, token = header.partition(" ")
             access = (

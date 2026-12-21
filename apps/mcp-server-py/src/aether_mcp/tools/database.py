@@ -7,6 +7,8 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, ConfigDict, Field
 
 from aether_mcp.security.sql import Tables, validate
+from aether_mcp.storage.memory import Embedding, Match, Memory
+from aether_mcp.tools.registry import Arguments, Registry
 
 
 class Query(BaseModel):
@@ -126,3 +128,74 @@ class Reports:
                 )
         except Error:
             raise ReadFailed("Schema inspection failed or timed out") from None
+
+
+class Vector(Arguments):
+    model: str = Field(
+        min_length=1, max_length=128, description="Embedding model identifier"
+    )
+    values: list[float] = Field(
+        min_length=1, max_length=16000, description="Finite nonzero embedding vector"
+    )
+
+    def embedding(self) -> Embedding:
+        return Embedding(self.model, tuple(self.values))
+
+
+class Note(Arguments):
+    key: str = Field(
+        min_length=1,
+        max_length=256,
+        description="Unique key within the server-selected project",
+    )
+    body: str = Field(min_length=1, max_length=64000, description="Project note text")
+    embedding: Vector | None = Field(
+        default=None, description="Optional precomputed embedding"
+    )
+
+
+class Search(Arguments):
+    query: str = Field(
+        min_length=1,
+        max_length=2048,
+        description="Words to search when no embedding is provided",
+    )
+    limit: int = Field(default=10, ge=1, le=50, description="Maximum results")
+    embedding: Vector | None = Field(
+        default=None, description="Optional query embedding for similarity search"
+    )
+
+
+def register_database(
+    registry: Registry, *, reports: Reports | None = None, memory: Memory | None = None
+) -> None:
+    """Expose only the capabilities provisioned by the deployment."""
+    if reports is not None:
+
+        async def inspect_schema(_: Arguments) -> Result:
+            """Describe the authorized reporting tables, columns and relationships."""
+            return await reports.sql_schema_introspect()
+
+        registry.add("sql_schema_introspect", "read", Arguments, inspect_schema)
+        registry.add("sql_query_readonly", "read", Query, reports.sql_query_readonly)
+    if memory is not None:
+
+        async def store(note: Note) -> dict[str, str]:
+            """Insert or replace a project note and its optional embedding."""
+            await memory.upsert(
+                note.key,
+                note.body,
+                note.embedding.embedding() if note.embedding else None,
+            )
+            return {"key": note.key}
+
+        async def search(args: Search) -> list[Match]:
+            """Find project notes by full text or vector similarity."""
+            return await memory.search(
+                args.query,
+                limit=args.limit,
+                embedding=args.embedding.embedding() if args.embedding else None,
+            )
+
+        registry.add("memory_upsert", "write", Note, store)
+        registry.add("memory_semantic_search", "read", Search, search)

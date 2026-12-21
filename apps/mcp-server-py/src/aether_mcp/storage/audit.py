@@ -30,3 +30,25 @@ class Audit:
         }
         self.stream.write(json.dumps(event) + "\n")
         self.stream.flush()
+
+    def tool_event(
+        self,
+        request_id: UUID,
+        tool: str,
+        caller: str,
+        arguments: str,
+        status: str,
+        duration_ms: float,
+    ) -> None:
+        """Record completion metadata. Fingerprints are process-local keyed digests."""
+        event = {
+            "time": datetime.now(UTC).isoformat(),
+            "request_id": str(request_id),
+            "tool": tool,
+            "caller": caller,
+            "arguments_hash": arguments,
+            "status": status,
+            "duration_ms": duration_ms,
+        }
+        self.stream.write(json.dumps(event, allow_nan=False) + "\n")
+        self.stream.flush()

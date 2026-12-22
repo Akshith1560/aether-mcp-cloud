@@ -34,3 +34,15 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
           TEST_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
           TEST_PGVECTOR: '1'
+      - name: Show formatting differences and type errors
+        if: failure()
+        working-directory: apps/mcp-server-py
+        run: |
+          uv run --locked ruff format --diff .
+          uv run --locked mypy src tests
+      - run: uv build apps/mcp-server-py --out-dir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-python
+          path: dist/*
+          if-no-files-found: error

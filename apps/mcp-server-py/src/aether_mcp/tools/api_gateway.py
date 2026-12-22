@@ -147,7 +147,7 @@ def register_gateway(registry: Registry, endpoints: dict[str, Endpoint]) -> None
         endpoint = resolve(args.profile, "GRAPHQL")
         if not endpoint.query.lstrip().startswith("query "):
             raise ValueError("Missing query")
-        data = {"query": endpoint.query, "variables": args.variables}
+        data: dict[str, object] = {"query": endpoint.query, "variables": args.variables}
         return await asyncio.to_thread(send, endpoint, "POST", data)
 
     async def dispatch(args: Webhook) -> object:

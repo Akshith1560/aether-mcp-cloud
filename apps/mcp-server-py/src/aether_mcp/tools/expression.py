@@ -15,7 +15,9 @@ class Expression(Arguments):
 
 def arithmetic(node: ast.expr) -> float:
     match node:
-        case ast.Constant(value=n) if type(n) in (float, int):
+        case ast.Constant(value=n) if isinstance(n, (int, float)) and not isinstance(
+            n, bool
+        ):
             value = float(n)
         case ast.UnaryOp(op=ast.USub(), operand=child):
             value = -arithmetic(child)

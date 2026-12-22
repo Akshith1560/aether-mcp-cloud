@@ -67,7 +67,7 @@ def send(
         or parts.port not in (443, None)
     ):
         raise ValueError("Invalid endpoint")
-    address = sorted(public_addresses(endpoint.url))[0]
+    address = min(public_addresses(endpoint.url))
     body = None if payload is None else json.dumps(payload, allow_nan=False).encode()
     if body and len(body) > MAX_BYTES:
         raise ValueError("Oversized body")

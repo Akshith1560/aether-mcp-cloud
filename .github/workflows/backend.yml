@@ -38,8 +38,9 @@ jobs:
         if: failure()
         working-directory: apps/mcp-server-py
         run: |
-          uv run --locked ruff format --diff .
-          uv run --locked mypy src tests
+          uv run --locked ruff format --diff . || true
+          uv run --locked mypy src tests || true
+          uv run --locked pytest -q --tb=short
       - run: uv build apps/mcp-server-py --out-dir dist
       - uses: actions/upload-artifact@v4
         with:

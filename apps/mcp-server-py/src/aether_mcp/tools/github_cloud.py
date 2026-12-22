@@ -47,7 +47,9 @@ def register_github(
             "pulls": "/pulls?per_page=5",
             "actions": "/actions/runs?per_page=5",
         }
-        return {key: await read(endpoint(args.repo, path)) for key, path in paths.items()}
+        return {
+            key: await read(endpoint(args.repo, path)) for key, path in paths.items()
+        }
 
     async def file(args: File) -> object:
         """Read a repository file as GitHub contents API metadata and base64."""

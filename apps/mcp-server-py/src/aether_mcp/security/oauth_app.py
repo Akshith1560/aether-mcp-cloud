@@ -153,6 +153,8 @@ def authorization_app(provider: Provider, settings: Settings) -> ASGIApp:
         headers = {
             "Cache-Control": "no-store",
             "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
             "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         }
         if request.method == "GET":

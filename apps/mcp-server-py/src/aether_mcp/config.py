@@ -20,6 +20,8 @@ class Settings(BaseSettings):
         default=None, validation_alias="DATABASE_URL"
     )
     redis_url: SecretStr | None = Field(default=None, validation_alias="REDIS_URL")
+    enable_legacy_dcr: bool = True
+    cimd_allowed_hosts: str = ""
 
     @field_validator("database_url", "redis_url")
     @classmethod

@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import html
+import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
@@ -52,7 +53,17 @@ def provider_for(
     store = Grants(
         base + "|" + settings.key_hash + "|" + ",".join(sorted(allowed)), cache
     )
-    return Provider(store, base, settings.scopes.split(","), frozenset(allowed))
+    cimd_hosts = frozenset(
+        h.strip().lower() for h in settings.cimd_allowed_hosts.split(",") if h.strip()
+    )
+    return Provider(
+        store,
+        base,
+        settings.scopes.split(","),
+        frozenset(allowed),
+        enable_legacy_dcr=settings.enable_legacy_dcr,
+        cimd_allowed_hosts=cimd_hosts,
+    )
 
 
 class Limits:
@@ -109,6 +120,49 @@ class Limits:
         await self.app(scope, replay, send)
 
 
+def _augment_as_metadata(inner: ASGIApp) -> ASGIApp:
+    """Advertise MCP 2026-07-28 CIMD and RFC 9207 iss support on AS discovery responses."""
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "GET":
+            return await inner(scope, receive, send)
+        status_code = 200
+        raw_headers: list[tuple[bytes, bytes]] = []
+        chunks: list[bytes] = []
+
+        async def capture(message: dict[str, object]) -> None:
+            nonlocal status_code, raw_headers
+            if message["type"] == "http.response.start":
+                status_code = int(message.get("status", 200))  # type: ignore[arg-type]
+                raw_headers = list(message.get("headers", []))  # type: ignore[arg-type]
+            elif message["type"] == "http.response.body":
+                chunks.append(bytes(message.get("body", b"")))  # type: ignore[arg-type]
+
+        await inner(scope, receive, capture)
+        body = b"".join(chunks)
+        if status_code == 200:
+            try:
+                payload = json.loads(body.decode("utf-8"))
+                if isinstance(payload, dict):
+                    payload["client_id_metadata_document_supported"] = True
+                    payload["authorization_response_iss_parameter_supported"] = True
+                    body = json.dumps(payload).encode("utf-8")
+                    raw_headers = [
+                        (k, v)
+                        for k, v in raw_headers
+                        if k.lower() != b"content-length"
+                    ]
+                    raw_headers.append((b"content-length", str(len(body)).encode("ascii")))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                pass
+        await send(
+            {"type": "http.response.start", "status": status_code, "headers": raw_headers}
+        )
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    return app
+
+
 def authorization_app(provider: Provider, settings: Settings) -> ASGIApp:
     issuer = AnyHttpUrl(provider.origin + "/oauth")
     routes: list[BaseRoute] = []
@@ -116,20 +170,25 @@ def authorization_app(provider: Provider, settings: Settings) -> ASGIApp:
         provider,
         issuer,
         client_registration_options=ClientRegistrationOptions(
-            enabled=True,
+            enabled=settings.enable_legacy_dcr,
             valid_scopes=provider.scopes,
             default_scopes=provider.scopes[:1],
         ),
         revocation_options=RevocationOptions(enabled=True),
     ):
+        target_app = (
+            _augment_as_metadata(route.app)
+            if route.path.startswith("/.well-known/oauth-authorization-server")
+            else route.app
+        )
         if route.path.startswith("/.well-known"):
-            routes.append(Route(route.path, route.app, methods=route.methods))
+            routes.append(Route(route.path, target_app, methods=route.methods))
         routes.append(
             Route(
                 route.path + "/oauth"
                 if route.path.startswith("/.well-known")
                 else "/oauth" + route.path,
-                route.app,
+                target_app,
                 methods=route.methods,
             )
         )
@@ -170,7 +229,9 @@ def authorization_app(provider: Provider, settings: Settings) -> ASGIApp:
                 f"""<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Approve client access</title><main><h1>Approve client access</h1>
             <p>Client ID <code>{html.escape(pending.client_id)}</code></p>
-            <p>Callback <code>{target}</code></p><p>Permissions <strong>{scopes}</strong></p>
+            <p>Client Host <strong>{html.escape(urlsplit(pending.client_id).hostname or "pre-registered")}</strong></p>
+            <p>Callback Host <strong>{html.escape(uri.hostname or "")}</strong> (<code>{target}</code>)</p>
+            <p>Permissions <strong>{scopes}</strong></p>
             <p>Approve only a connection you started. Enter the server owner's key to approve.</p>
             <form method="post"><label>Owner key <input name="key" type="password" autocomplete="off"></label>
             <button name="decision" value="deny">Deny</button><button name="decision" value="approve">Approve</button></form></main></html>""",

@@ -47,6 +47,12 @@ jobs:
           name: aether-python
           path: dist/*
           if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and test the edge package
+        working-directory: apps/mcp-server-ts
+        run: npm ci && npm run build && npm test && npm pack --pack-destination ../../dist
       - name: Archive tracked source for Antigravity
         run: |
           git archive --format=zip --prefix=aether-mcp-cloud/ --output=aether-source.zip HEAD

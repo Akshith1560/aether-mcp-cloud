@@ -34,7 +34,7 @@ Use Python 3.12 with uv, Node 24, pnpm 11.25.0 and Git. The source packages live
 make check
 cd apps/control-plane
 pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm test && pnpm build
+pnpm typecheck && pnpm lint && pnpm test:unit && pnpm build
 pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
@@ -48,3 +48,11 @@ For full integration coverage use **disposable** PostgreSQL with pgvector and Re
 - Keep raw credentials out of browser storage, logs, query strings and commits. Approval callbacks must be explicitly trusted.
 - The playground uses simulated responses. Do not report live client interoperability based on the demo or generated snippets.
 - No Vercel team was confirmed. No cloud credentials or production deployments are included.
+
+## Integration update · 2026-12-26 UTC
+
+- a95db97 and 7033d8a added pinned HTTPS profiles, GitHub operations, workspace state, arithmetic and media queueing. Inspect the server-side allowlists before enabling integrations. A queued job still needs a processing worker.
+- 05d5a20 assembled the catalog and plugin registration. c2c8544 mounted the SDK transport and OAuth service together and added the local stdio entry point. See README for launch settings. The official SDK client tested both HTTP modes, progress, permission denial and local stdio. All 60 tests passed with temporary PostgreSQL, pgvector and Redis.
+- Added the TypeScript edge adapter under apps/mcp-server-ts. Node 24 compiled it and three tests passed against a mock service binding. See its README for the binding contract. The backend workflow now packs compiled JS and declarations with npm.
+- For a matching package set, select the latest successful [backend push run](https://github.com/Akshith1560/aether-mcp-cloud/actions/workflows/backend.yml?query=branch%3Aintegration%2Fcloud-platform+event%3Apush). Check the commit before downloading. The antigravity-handoff artifact contains tracked source including the frontend, Python wheel and sdist, edge tarball and SHA256SUMS. Run `sha256sum -c SHA256SUMS` from the extracted folder. Actions artifacts expire. The Git checkout remains the source of truth.
+- Continue with a real backend binding, a restricted media worker and live playground integration. Validate each client against a staging HTTPS origin. Review the independent OAuth and CI hardening branches before merging. No production resources were provisioned.

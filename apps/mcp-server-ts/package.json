@@ -1,0 +1,19 @@
+{
+  "name": "@aether/mcp-edge",
+  "version": "0.1.0",
+  "description": "AetherMCP Streamable HTTP edge adapter",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "tsc"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}

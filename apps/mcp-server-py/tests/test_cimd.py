@@ -3,6 +3,7 @@
 import json
 
 import pytest
+
 from aether_mcp.security.cimd import (
     MAX_METADATA_BYTES,
     is_cimd_client_id,
@@ -16,7 +17,11 @@ def test_cimd_url_validation_accepts_clean_https_path() -> None:
     client_id = "https://client.example.org/oauth/client-metadata.json"
     assert is_cimd_client_id(client_id) is True
     host, port, path = validate_client_id_url(client_id)
-    assert (host, port, path) == ("client.example.org", 443, "/oauth/client-metadata.json")
+    assert (host, port, path) == (
+        "client.example.org",
+        443,
+        "/oauth/client-metadata.json",
+    )
 
 
 @pytest.mark.parametrize(

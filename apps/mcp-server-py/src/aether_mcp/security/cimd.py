@@ -59,7 +59,9 @@ def validate_client_id_url(
         or "\\" in client_id
         or "%" in parts.netloc
     ):
-        raise ValueError("CIMD client_id must be a clean HTTPS URL without query or fragment")
+        raise ValueError(
+            "CIMD client_id must be a clean HTTPS URL without query or fragment"
+        )
     if not parts.path or parts.path == "/":
         raise ValueError("CIMD client_id URL must include a non-root path")
     segments = parts.path.split("/")
@@ -97,10 +99,14 @@ def validate_metadata_payload(
         raise TypeError("CIMD metadata document must be a JSON object")
     # Exact byte-for-byte comparison with no URL normalization (IETF CIMD draft Section 3/4)
     if data.get("client_id") != client_id:
-        raise ValueError("CIMD document client_id does not match request client_id exactly")
+        raise ValueError(
+            "CIMD document client_id does not match request client_id exactly"
+        )
     auth_method = data.get("token_endpoint_auth_method", "none")
     if auth_method != "none" or data.get("client_secret"):
-        raise ValueError("Only public PKCE clients (token_endpoint_auth_method=none) are supported")
+        raise ValueError(
+            "Only public PKCE clients (token_endpoint_auth_method=none) are supported"
+        )
     raw_uris = data.get("redirect_uris")
     if (
         not isinstance(raw_uris, list)
@@ -130,7 +136,9 @@ def _fetch_sync(
     context = ssl.create_default_context()
     conn = HTTPSConnection(host, port, timeout=FETCH_TIMEOUT_SECONDS, context=context)
     try:
-        raw_sock = socket.create_connection((pinned_ip, port), timeout=FETCH_TIMEOUT_SECONDS)
+        raw_sock = socket.create_connection(
+            (pinned_ip, port), timeout=FETCH_TIMEOUT_SECONDS
+        )
         conn.sock = context.wrap_socket(raw_sock, server_hostname=host)
         conn.request(
             "GET",
@@ -148,7 +156,9 @@ def _fetch_sync(
         if ctype != "application/json":
             raise ValueError("CIMD response must have Content-Type application/json")
         body = res.read(MAX_METADATA_BYTES + 1)
-        return validate_metadata_payload(client_id, body, res.getheader("Cache-Control"))
+        return validate_metadata_payload(
+            client_id, body, res.getheader("Cache-Control")
+        )
     finally:
         conn.close()
 

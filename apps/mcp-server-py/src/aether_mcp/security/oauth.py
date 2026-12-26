@@ -157,7 +157,9 @@ class Provider(
         await self.store.put(
             "code", code, grant.model_copy(update={"code": ""}).model_dump_json(), 60
         )
-        return construct_redirect_uri(callback, code=code, state=params.state, iss=self.issuer)
+        return construct_redirect_uri(
+            callback, code=code, state=params.state, iss=self.issuer
+        )
 
     async def load_authorization_code(
         self, client: Client, authorization_code: str

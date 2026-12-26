@@ -34,6 +34,8 @@ async def test_authorization_flow() -> None:
     ) as c:
         metadata = (await c.get("/.well-known/oauth-authorization-server/oauth")).json()
         assert metadata["token_endpoint"] == origin + "/oauth/token"
+        assert metadata["client_id_metadata_document_supported"] is True
+        assert metadata["authorization_response_iss_parameter_supported"] is True
         assert (await c.get("/.well-known/oauth-protected-resource/mcp")).json()[
             "resource"
         ] == origin + "/mcp"
@@ -75,6 +77,7 @@ async def test_authorization_flow() -> None:
         assert parse_qs(urlsplit(denied.headers["location"]).query) == {
             "state": ["xyz"],
             "error": ["access_denied"],
+            "iss": [origin + "/oauth"],
         }
         auth = await c.get("/oauth/authorize", params=params)
         consent = auth.headers["location"]
@@ -91,6 +94,7 @@ async def test_authorization_flow() -> None:
         assert (await c.post(consent, data=data, headers=headers)).status_code == 410
         result = parse_qs(urlsplit(approval.headers["location"]).query)
         assert result["state"] == ["xyz"]
+        assert result["iss"] == [origin + "/oauth"]
         exchange = {
             "client_id": client,
             "redirect_uri": callback,
@@ -159,6 +163,8 @@ async def test_service_startup(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         meta = await c.get("/.well-known/oauth-authorization-server")
         assert meta.json()["authorization_endpoint"] == origin + "/oauth/authorize"
+        assert meta.json()["client_id_metadata_document_supported"] is True
+        assert meta.json()["authorization_response_iss_parameter_supported"] is True
         assert (await c.get("/.well-known/oauth-protected-resource")).status_code == 200
 
 

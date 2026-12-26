@@ -15,7 +15,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import BaseRoute, Route
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from aether_mcp.config import Settings
 from aether_mcp.security.oauth import Pending, Provider
@@ -120,25 +120,29 @@ class Limits:
         await self.app(scope, replay, send)
 
 
-def _augment_as_metadata(inner: ASGIApp) -> ASGIApp:
+class _AugmentedMetadata:
     """Advertise MCP 2026-07-28 CIMD and RFC 9207 iss support on AS discovery responses."""
 
-    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+    def __init__(self, inner: ASGIApp) -> None:
+        self.inner = inner
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["method"] != "GET":
-            return await inner(scope, receive, send)
+            await self.inner(scope, receive, send)
+            return
         status_code = 200
         raw_headers: list[tuple[bytes, bytes]] = []
         chunks: list[bytes] = []
 
-        async def capture(message: dict[str, object]) -> None:
+        async def capture(message: Message) -> None:
             nonlocal status_code, raw_headers
             if message["type"] == "http.response.start":
-                status_code = int(message.get("status", 200))  # type: ignore[arg-type]
-                raw_headers = list(message.get("headers", []))  # type: ignore[arg-type]
+                status_code = int(message["status"])
+                raw_headers = list(message.get("headers", []))
             elif message["type"] == "http.response.body":
-                chunks.append(bytes(message.get("body", b"")))  # type: ignore[arg-type]
+                chunks.append(bytes(message.get("body", b"")))
 
-        await inner(scope, receive, capture)
+        await self.inner(scope, receive, capture)
         body = b"".join(chunks)
         if status_code == 200:
             try:
@@ -148,19 +152,21 @@ def _augment_as_metadata(inner: ASGIApp) -> ASGIApp:
                     payload["authorization_response_iss_parameter_supported"] = True
                     body = json.dumps(payload).encode("utf-8")
                     raw_headers = [
-                        (k, v)
-                        for k, v in raw_headers
-                        if k.lower() != b"content-length"
+                        (k, v) for k, v in raw_headers if k.lower() != b"content-length"
                     ]
-                    raw_headers.append((b"content-length", str(len(body)).encode("ascii")))
+                    raw_headers.append(
+                        (b"content-length", str(len(body)).encode("ascii"))
+                    )
             except (UnicodeDecodeError, json.JSONDecodeError):
                 pass
         await send(
-            {"type": "http.response.start", "status": status_code, "headers": raw_headers}
+            {
+                "type": "http.response.start",
+                "status": status_code,
+                "headers": raw_headers,
+            }
         )
         await send({"type": "http.response.body", "body": body, "more_body": False})
-
-    return app
 
 
 def authorization_app(provider: Provider, settings: Settings) -> ASGIApp:
@@ -176,8 +182,8 @@ def authorization_app(provider: Provider, settings: Settings) -> ASGIApp:
         ),
         revocation_options=RevocationOptions(enabled=True),
     ):
-        target_app = (
-            _augment_as_metadata(route.app)
+        target_app: ASGIApp = (
+            _AugmentedMetadata(route.app)
             if route.path.startswith("/.well-known/oauth-authorization-server")
             else route.app
         )

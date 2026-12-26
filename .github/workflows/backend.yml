@@ -47,3 +47,15 @@ jobs:
           name: aether-python
           path: dist/*
           if-no-files-found: error
+      - name: Archive tracked source for Antigravity
+        run: |
+          git archive --format=zip --prefix=aether-mcp-cloud/ --output=aether-source.zip HEAD
+          sha256sum aether-source.zip dist/* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-handoff
+          path: |
+            aether-source.zip
+            dist/*
+            SHA256SUMS
+          if-no-files-found: error

@@ -4,9 +4,22 @@ A cloud-native Model Context Protocol (MCP) platform for remote AI clients.
 
 **Early development** · Python 3.12 · MIT
 
-AetherMCP aims to let clients such as Codex, VS Code, Cursor and Claude
-use a shared set of tools through Streamable HTTP. The first release of the
-source covers security primitives. There is no running MCP endpoint yet.
+The Python service supports Streamable HTTP at `/mcp` and local stdio.
+See the [Antigravity handoff](ANTIGRAVITY_HANDOFF.md) for source, checks and remaining work.
+
+## Run the service
+
+From `apps/mcp-server-py`, export the settings in the root .env.example using
+a private secret manager. Set AETHER_KEY_HASH, AETHER_ORIGIN (public HTTPS
+origin without a path) and AETHER_CALLBACKS (exact trusted redirects).
+Run `PYTHONPATH=src uv run --locked python -m aether_mcp`. The default
+listener is 127.0.0.1:8000. Terminate TLS at a reverse proxy that preserves
+Host and streams responses without buffering. Check /healthz and /readyz.
+Use a bearer token on /mcp. The admin scope protects /metrics.
+
+For local stdio also set AETHER_MCP_TOKEN to the key matching the digest
+and append `--transport stdio`. The same catalog and scopes apply.
+Stateless HTTP is the default. Session IDs in stateful mode live in one process.
 
 ## Run the checks
 
@@ -14,7 +27,7 @@ Install Git, Make, Python 3.12 and [uv](https://docs.astral.sh/uv/).
 No API keys or external services are required for the tests.
 
 ```sh
-git clone https://github.com/Akshith1560/aether-mcp-cloud.git
+git clone --branch integration/cloud-platform https://github.com/Akshith1560/aether-mcp-cloud.git
 cd aether-mcp-cloud
 make check
 ```
@@ -33,8 +46,7 @@ strict mypy, then executes pytest. Use `make test` to run only the tests.
 | [URL screening](apps/mcp-server-py/src/aether_mcp/security/ssrf.py) | Rejects restricted addresses, including mixed public and private DNS results |
 
 See [.env.example](.env.example) for environment variables. Keep credentials
-outside Git. URL screening alone cannot secure outbound requests. The future
-transport must connect to a validated address and repeat checks on redirects.
+outside Git. URL screening alone cannot secure outbound requests. Keep outbound profiles restricted to trusted destinations.
 
 ## Roadmap
 
@@ -198,7 +210,7 @@ as `$1`, `$2`, etc. Default limits are 100 rows and 5 seconds, with a
 maximum of 500 rows. The result includes columns, rows and a truncation
 flag. `sql_schema_introspect` returns readable columns, indexes and foreign
 key targets within the same allowlist. Both run inside rollback-only
-read-only transactions. These are Python components pending MCP wiring.
+read-only transactions. Set AETHER_REPORT_DATABASE_URL to enable reporting.
 
 ### Tool registration
 
@@ -220,4 +232,4 @@ The result includes a request ID and duration. Tool completion events go
 to the audit stream. Their request IDs correlate with gate decisions.
 Caller and argument fingerprints use a random registry-local HMAC key.
 They cannot correlate calls across restarts or replicas. The PostgreSQL
-audit table stores gate decisions only. An MCP transport is still pending.
+audit table stores gate decisions only. Both transports use the same registry.

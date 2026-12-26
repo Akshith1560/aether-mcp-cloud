@@ -69,3 +69,24 @@ Use the root README for the non-root Python image and local Redis Compose stack.
 The local Docker builder required a trusted CA bundle via a BuildKit secret.
 Check the separate container job before relying on the image. Compose has
 been configuration-validated. The stack still needs a full TLS and OAuth test.
+
+## Media worker · 2026-12-26 UTC
+
+The 6b86ec5 backend run downloaded and verified the handoff on GitHub. The
+local Redis Compose stack passed its health probe. The backend, frontend and
+Lighthouse workflows all passed on that revision.
+
+The new worker lives in apps/mcp-server-py/src/aether_mcp/worker.py.
+Run one consumer per project with the optional compose.media.yaml overlay.
+See the README for permissions, environment settings and a sample submission.
+The worker uses Redis LMOVE to retain interrupted jobs and publishes the
+output by atomic rename. Only operator-managed MP4 and Blender files are
+supported. Use separate input and output directories for each project.
+The CPU Cycles preset disables denoising because the Debian Blender build
+lacks OpenImageDenoise. No user-supplied script or command is accepted.
+
+tests/test_worker.py generates temporary inputs with FFmpeg and Blender.
+The backend workflow runs Redis recovery in the integration job and
+native rendering plus the media image build in the media job. Review both
+before deployment. Remaining work includes multi-worker coordination,
+output retention, live playground integration and the edge backend binding.

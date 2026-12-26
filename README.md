@@ -249,3 +249,32 @@ Redis runs on an internal network with a persistent volume. This configuration
 uses stderr auditing and leaves PostgreSQL features disabled. Stop with
 `docker compose down`. Keep the Redis volume private because it contains
 authorization state.
+
+## Managed media jobs
+
+Use one worker per project with Redis 7. Set AETHER_MEDIA_ROOT to an absolute
+directory dedicated to this project. Create inputs and outputs inside it.
+Give UID 65532 read access to inputs and write access to outputs. Use only
+administrator-reviewed, self-contained assets. Blender scenes can reference
+other files even with auto-execution disabled. Never mount untrusted uploads,
+credentials or private project files in this container.
+
+```sh
+docker compose -f compose.yaml -f compose.media.yaml up --build -d
+```
+
+The worker has no public port and only joins the internal Redis network.
+For a native development run with FFmpeg and Blender installed, set REDIS_URL,
+AETHER_PROJECT and AETHER_MEDIA_ROOT and run
+`PYTHONPATH=src uv run --locked python -m aether_mcp.worker` in apps/mcp-server-py.
+
+With write scope, call media_job_submit with
+`{"asset":"demo","preset":"thumbnail"}` for inputs/demo.mp4.
+Vertical crops to 1080×1920, master encodes H.264, and thumbnail saves a PNG.
+The cycles preset renders frame 1 of inputs/demo.blend on CPU with denoising disabled for compatibility with distribution Blender builds.
+With read scope, poll media_job_status with the returned job_id.
+The completed record names the file under outputs. Job IDs prevent concurrent
+submissions for one asset from overwriting each other. Job records expire
+after 24 hours. Manage output retention separately. Interrupted renders retry
+on restart. Rendering times out after ten minutes. Multiple consumers for the
+same project are unsupported.

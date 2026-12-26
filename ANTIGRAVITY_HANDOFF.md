@@ -56,3 +56,16 @@ For full integration coverage use **disposable** PostgreSQL with pgvector and Re
 - Added the TypeScript edge adapter under apps/mcp-server-ts. Node 24 compiled it and three tests passed against a mock service binding. See its README for the binding contract. The backend workflow now packs compiled JS and declarations with npm.
 - For a matching package set, select the latest successful [backend push run](https://github.com/Akshith1560/aether-mcp-cloud/actions/workflows/backend.yml?query=branch%3Aintegration%2Fcloud-platform+event%3Apush). Check the commit before downloading. The antigravity-handoff artifact contains tracked source including the frontend, Python wheel and sdist, edge tarball and SHA256SUMS. Run `sha256sum -c SHA256SUMS` from the extracted folder. Actions artifacts expire. The Git checkout remains the source of truth.
 - Continue with a real backend binding, a restricted media worker and live playground integration. Validate each client against a staging HTTPS origin. Review the independent OAuth and CI hardening branches before merging. No production resources were provisioned.
+
+### Container and artifact validation · 2026-12-26 UTC
+
+7eccba9 passed the backend and control plane workflows. GitHub recorded the
+[combined artifact](https://github.com/Akshith1560/aether-mcp-cloud/actions/runs/51922790186/artifacts/17902227127).
+The Cloud workspace received HTTP 403 from artifact storage during download.
+The backend workflow now downloads its own artifact and checks every digest,
+the source archive, wheel and edge entry point on the runner.
+
+Use the root README for the non-root Python image and local Redis Compose stack.
+The local Docker builder required a trusted CA bundle via a BuildKit secret.
+Check the separate container job before relying on the image. Compose has
+been configuration-validated. The stack still needs a full TLS and OAuth test.

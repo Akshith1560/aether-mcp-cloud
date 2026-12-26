@@ -233,3 +233,19 @@ to the audit stream. Their request IDs correlate with gate decisions.
 Caller and argument fingerprints use a random registry-local HMAC key.
 They cannot correlate calls across restarts or replicas. The PostgreSQL
 audit table stores gate decisions only. Both transports use the same registry.
+
+## Container checks
+
+Run `bash scripts/test-container.sh` from the repository root with Docker
+and OpenSSL installed. The script builds the backend, starts it without
+root privileges on a read-only filesystem, checks readiness and verifies
+that anonymous MCP requests return HTTP 401. It removes the test container.
+For a corporate TLS proxy, pass `--secret id=ca,src=/path/to/trusted-ca-bundle.pem`.
+The optional CA bundle is available only during dependency installation.
+
+For a local stack, export the three required settings described above and run
+`docker compose up --build -d`. The API listens on loopback port 8000.
+Redis runs on an internal network with a persistent volume. This configuration
+uses stderr auditing and leaves PostgreSQL features disabled. Stop with
+`docker compose down`. Keep the Redis volume private because it contains
+authorization state.

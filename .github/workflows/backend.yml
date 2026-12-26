@@ -65,3 +65,20 @@ jobs:
             dist/*
             SHA256SUMS
           if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: antigravity-handoff
+          path: verified
+      - name: Verify downloaded handoff
+        working-directory: verified
+        run: |
+          sha256sum -c SHA256SUMS
+          unzip -tq aether-source.zip
+          tar tzf dist/aether-mcp-edge-*.tgz | grep -Fx package/dist/index.js
+          unzip -tq dist/*.whl
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-container.sh

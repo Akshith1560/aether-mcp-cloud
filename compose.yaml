@@ -1,0 +1,34 @@
+services:
+  mcp:
+    build: apps/mcp-server-py
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AETHER_ORIGIN: ${AETHER_ORIGIN:?Set public HTTPS origin}
+      AETHER_CALLBACKS: ${AETHER_CALLBACKS:?Set trusted callback URLs}
+      AETHER_KEY_HASH: ${AETHER_KEY_HASH:?Set owner key digest}
+      AETHER_SCOPES: ${AETHER_SCOPES:-read}
+      AETHER_PROJECT: ${AETHER_PROJECT:-default}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [default, cache]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["cache-data:/data"]
+    networks: [cache]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  cache:
+    internal: true
+volumes:
+  cache-data:

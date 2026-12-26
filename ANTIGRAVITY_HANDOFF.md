@@ -1,0 +1,50 @@
+# AetherMCP Cloud · Antigravity handoff
+
+Open [the integration branch](https://github.com/Akshith1560/aether-mcp-cloud/tree/integration/cloud-platform) in Antigravity. Use the actual files and lockfiles in this checkout. No ZIP, chat transcript or local Codex state is needed.
+
+```sh
+git clone --branch integration/cloud-platform https://github.com/Akshith1560/aether-mcp-cloud.git
+cd aether-mcp-cloud
+git status -sb
+git log -8 --oneline
+```
+
+For an existing checkout, save any local work first, fetch origin and switch to integration/cloud-platform. Read AGENTS.md before modifying code. Do not copy secrets into this public repo.
+
+## History in UTC
+
+| When | Commit | Work and reasoning |
+| --- | --- | --- |
+| 2026-12-20 19:16 | 8bcac41 | Initialized the Python security layer with scoped keys, URL screening and local quota checks. |
+| 2026-12-20 19:27 | 957dcae | Added PostgreSQL decisions and an atomic Redis window for multiple replicas. |
+| 2026-12-20 19:48 | 900009c | Built the Next.js playground. Keep the 3D mark opt-in to protect first paint and reduced motion. |
+| 2026-12-21 09:32 | 3d29c91 | Added command search, keyboard focus restoration, settings and searchable history. |
+| 2026-12-21 | eb7a9a8 | Added /connect. It generates settings locally and never tests credentials. |
+| 2026-12-21 18:18 | 1908142 | Added PostgreSQL project memory with full-text fallback and optional pgvector. |
+| 2026-12-21 18:24 | dbb6d48 | Added single-owner OAuth via MCP SDK, PKCE S256, dynamic registration and consent. |
+| 2026-12-21 23:38 | b31ecf0 | Refresh replay now invalidates the grant. Clients must serialize refreshes. |
+| 2026-12-21 23:43 | acf84b3 | Added PostgreSQL AST validation, read-only reports and tool dispatch with scope checks and audit events. Baseline passed 51 backend tests and all three CI workflows. |
+| 2026-12-22 | integration/cloud-platform | Cloud workstation provisioning failed with HTTP 429. Work moved to GitHub Git objects and Actions on an isolated branch. Check the Actions runs for the exact revision. |
+
+## Reproduce the baseline
+
+Use Python 3.12 with uv, Node 24, pnpm 11.25.0 and Git. The source packages live under apps/. Third-party dependencies install from manifests and lockfiles. Do not commit .venv, node_modules, .env, private keys or browser caches.
+
+```sh
+make check
+cd apps/control-plane
+pnpm install --frozen-lockfile
+pnpm typecheck && pnpm lint && pnpm test && pnpm build
+pnpm exec playwright install --with-deps chromium
+pnpm test:e2e
+```
+
+For full integration coverage use **disposable** PostgreSQL with pgvector and Redis 7. Set TEST_DATABASE_URL, TEST_REDIS_URL and TEST_PGVECTOR=1. See .github/workflows/backend.yml. Tests create and remove database objects. Never run these against production. The browser test for 3D can skip on machines without WebGL2.
+
+## Invariants
+
+- The server chooses project, credential profiles, allowed tables and scopes. Never trust a client-supplied project ID.
+- Keep PostgreSQL reporting roles separate from memory and audit writers. The query parser supplements database permissions.
+- Keep raw credentials out of browser storage, logs, query strings and commits. Approval callbacks must be explicitly trusted.
+- The playground uses simulated responses. Do not report live client interoperability based on the demo or generated snippets.
+- No Vercel team was confirmed. No cloud credentials or production deployments are included.

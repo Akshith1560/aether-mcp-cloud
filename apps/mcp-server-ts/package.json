@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "build": "tsc"
+    "build": "tsc && esbuild src/backend.ts --bundle --platform=browser --format=esm --minify --outfile=dist/worker.js"
   },
   "license": "MIT",
   "type": "module",
@@ -13,7 +13,12 @@
     "dist"
   ],
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
 }

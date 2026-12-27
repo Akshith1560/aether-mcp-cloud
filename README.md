@@ -1,5 +1,9 @@
 # AetherMCP Cloud
 
+
+[Live Cloudflare playground](https://aether-mcp.aethermcp-akshith1560.workers.dev/) · [Edge deployment guide](apps/mcp-server-ts/README.md)
+
+The public deployment serves three read-only tools through a private service binding. The Python service below is a separate deployment option.
 A cloud-native Model Context Protocol (MCP) platform for remote AI clients.
 
 **Early development** · Python 3.12 · MIT

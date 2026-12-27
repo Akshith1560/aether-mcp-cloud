@@ -90,3 +90,26 @@ The backend workflow runs Redis recovery in the integration job and
 native rendering plus the media image build in the media job. Review both
 before deployment. Remaining work includes multi-worker coordination,
 output retention, live playground integration and the edge backend binding.
+
+## 2026-12-27 UTC · Production and multi-worker update
+
+- 506ee9e integrated main through af34c18, retaining the editorial design,
+  current OAuth work and CI changes. 7d80b11 added Redis leases. Stop legacy
+  consumers before switching. Start replicas against one Redis instance and
+  shared output storage. The 15-minute lease exceeds the 10-minute rendering
+  timeout. A fresh attempt gets a separate output filename. Expired attempts
+  cannot overwrite the current status. All 78 integration tests passed,
+  including concurrent consumption and recovery.
+- The live Next.js client uses a same-origin /mcp handshake and discovers tools.
+  Its key lives in memory. The default local build still runs the demo.
+  See [deployment and rotation](apps/mcp-server-ts/README.md).
+- [Production](https://aether-mcp.aethermcp-akshith1560.workers.dev/) is on
+  Cloudflare Workers. The public Worker uses ASSETS for the static control
+  plane and BACKEND for the private SDK service. Its workers.dev endpoint is
+  disabled on the private service. The anonymous request returned 401.
+  Chromium connected, called server_health and disconnected. The Python SDK
+  also listed and called all three edge tools. No credentials belong in Git.
+- This deployment is read-only. Python OAuth, database access, Redis and
+  native FFmpeg/Blender processes remain outside the deployed Worker runtime.
+  The multi-worker tests used local disposable services. No paid hosting or
+  production data migration was performed.

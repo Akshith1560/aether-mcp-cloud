@@ -46,3 +46,32 @@ test("block redirects and hide failure details", async () => {
     assert.equal(await result.text(), "");
   }
 });
+
+test("reject oversized bodies without a declared length", async () => {
+  const result = await invoke({method:"POST",body:"a".repeat(1048577)}, () => { throw Error(); });
+  assert.equal(result.status,413);
+});
+
+test("serve static assets without forwarding credentials", async () => {
+  const result = await worker.fetch(new Request(PUBLIC_ORIGIN,{headers:{authorization:"Bearer test"}}), {
+    PUBLIC_ORIGIN, ASSETS:{fetch(request){assert.equal(request.headers.get("authorization"),null);return new Response("ok");}},
+  });
+  assert.equal(await result.text(),"ok");
+  assert.match(result.headers.get("Content-Security-Policy"),/frame-ancestors 'none'/);
+});
+
+test("the actual service binding checks credentials and executes MCP calls", async () => {
+  const { default: core } = await import("../src/backend.ts");
+  const { createHash } = await import("node:crypto");
+  const env = { KEY_HASH:createHash("sha256").update("test").digest("hex") };
+  const backend = request => core.fetch(request,env);
+  const init = {method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"text_statistics",arguments:{text:"Hello 🌍"}}})};
+  assert.equal((await invoke(init,backend)).status,401);
+  init.headers.authorization="Bearer incorrect";
+  assert.equal((await invoke(init,backend)).status,401);
+  init.headers.authorization="Bearer test";
+  const response=await invoke(init,backend);
+  assert.equal(response.status,200);
+  assert.deepEqual((await response.json()).result.structuredContent.data,{words:2,characters:7,bytes:10});
+});

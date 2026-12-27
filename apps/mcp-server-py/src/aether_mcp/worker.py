@@ -1,4 +1,4 @@
-"""One media consumer per project, with crash recovery via a Redis processing list."""
+"""Concurrent project consumers using expiring Redis leases."""
 
 import asyncio
 import json
@@ -6,6 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from redis.asyncio import Redis
 
@@ -108,7 +109,23 @@ def render(root: Path, job: Job, spec: Render) -> str:
         return target.name
 
 
-async def process(state: Workspace, root: Path, job: Job) -> None:
+async def process(state: Workspace, root: Path, job: Job, token: str = "") -> None:
+    async def save(key: str, value: str, ttl: int) -> None:
+        if not token or state.cache is None:
+            await state.put(key, value, ttl)
+            return
+        saved = await state.cache.eval(  # type: ignore[misc]
+            "if redis.call('GET',KEYS[1]) == ARGV[1] then return redis.call('SET',KEYS[2],ARGV[2],'EX',ARGV[3]) end",
+            2,
+            state.prefix + "lease:" + job.job_id,
+            state.prefix + key,
+            token,
+            value,
+            ttl,
+        )
+        if not saved:
+            raise RuntimeError("Media lease expired")
+
     key = "job:" + job.job_id
     raw = await state.get(key)
     if not raw:
@@ -124,7 +141,7 @@ async def process(state: Workspace, root: Path, job: Job) -> None:
             {"asset": data.get("asset"), "preset": data.get("preset")}
         )
     except ValueError:
-        await state.put(
+        await save(
             key,
             json.dumps({"status": "failed", "job_id": job.job_id, "progress": 0}),
             86400,
@@ -136,14 +153,16 @@ async def process(state: Workspace, root: Path, job: Job) -> None:
         "status": "running",
         "progress": 0,
     }
-    await state.put(key, json.dumps(record), 86400)
+    await save(key, json.dumps(record), 86400)
     try:
-        output = await asyncio.to_thread(render, root, job, spec)
+        output = await asyncio.to_thread(
+            render, root, Job(job_id=token) if token else job, spec
+        )
     except (OSError, ValueError, subprocess.SubprocessError):
         record.update(status="failed")
     else:
         record.update(status="completed", progress=100, output=output)
-    await state.put(key, json.dumps(record), 86400)
+    await save(key, json.dumps(record), 86400)
 
 
 async def consume(state: Workspace, root: Path) -> bool:
@@ -151,9 +170,24 @@ async def consume(state: Workspace, root: Path) -> bool:
     if cache is None:
         raise ValueError("Redis required")
     pending = state.prefix + "processing"
-    raw = await cache.lindex(pending, 0)  # type: ignore[misc]  # Redis shares sync and async annotations.
-    if raw is None:
-        raw = await cache.lmove(state.prefix + "queue", pending, "LEFT", "RIGHT")
+    token = uuid4().hex
+    raw = await cache.eval(  # type: ignore[misc]
+        """
+        local function claim(id)
+            return redis.call('SET', ARGV[1] .. id, ARGV[2], 'NX', 'EX', 900)
+        end
+        for _, id in ipairs(redis.call('LRANGE', KEYS[1], 0, -1)) do
+            if claim(id) then return id end
+        end
+        local id = redis.call('LMOVE', KEYS[2], KEYS[1], 'LEFT', 'RIGHT')
+        if id and claim(id) then return id end
+        """,
+        2,
+        pending,
+        state.prefix + "queue",
+        state.prefix + "lease:",
+        token,
+    )
     if raw is None:
         return False
     try:
@@ -161,8 +195,21 @@ async def consume(state: Workspace, root: Path) -> bool:
     except ValueError:
         pass
     else:
-        await process(state, root, job)
-    await cache.lrem(pending, 1, raw)  # type: ignore[misc]
+        await process(state, root, job, token)
+    await cache.eval(  # type: ignore[misc]
+        """
+        local lease = ARGV[1] .. ARGV[2]
+        if redis.call('GET', lease) == ARGV[3] then
+            redis.call('LREM', KEYS[1], 1, ARGV[2])
+            redis.call('DEL', lease)
+        end
+        """,
+        1,
+        pending,
+        state.prefix + "lease:",
+        raw,
+        token,
+    )
     return True
 
 

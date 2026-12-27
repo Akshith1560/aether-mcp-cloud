@@ -125,3 +125,40 @@ async def test_recover(tmp_path: Path) -> None:
         assert json.loads(await state.get(key) or "{}")["status"] == "failed"
         assert not await consume(state, tmp_path)
         await cache.delete(state.prefix + key)
+
+
+@pytest.mark.asyncio
+async def test_concurrent_consumers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if not (url := os.getenv("TEST_REDIS_URL")):
+        pytest.skip("Redis required")
+    import threading
+
+    barrier = threading.Barrier(2, timeout=5)
+    seen: list[str] = []
+
+    def fake(root: Path, job: Job, spec: Render) -> str:
+        seen.append(spec.asset)
+        barrier.wait()
+        return job.job_id + ".png"
+
+    monkeypatch.setattr("aether_mcp.worker.render", fake)
+    async with Redis.from_url(url) as cache:
+        state = Workspace(uuid4().hex, cache)
+        ids = [uuid4().hex for _ in range(2)]
+        for job in ids:
+            await state.enqueue(
+                job,
+                json.dumps({"status": "queued", "asset": job, "preset": "thumbnail"}),
+            )
+        assert sorted(
+            await asyncio.gather(*(consume(state, tmp_path) for _ in range(3)))
+        ) == [False, True, True]
+        assert sorted(seen) == sorted(ids)
+        for job in ids:
+            assert (
+                json.loads(await state.get("job:" + job) or "{}")["status"]
+                == "completed"
+            )
+            await cache.delete(state.prefix + "job:" + job)

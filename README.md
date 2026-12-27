@@ -252,7 +252,7 @@ authorization state.
 
 ## Managed media jobs
 
-Use one worker per project with Redis 7. Set AETHER_MEDIA_ROOT to an absolute
+Use Redis 7 and a shared media directory across worker replicas. Set AETHER_MEDIA_ROOT to an absolute
 directory dedicated to this project. Create inputs and outputs inside it.
 Give UID 65532 read access to inputs and write access to outputs. Use only
 administrator-reviewed, self-contained assets. Blender scenes can reference
@@ -273,8 +273,8 @@ With write scope, call media_job_submit with
 Vertical crops to 1080×1920, master encodes H.264, and thumbnail saves a PNG.
 The cycles preset renders frame 1 of inputs/demo.blend on CPU with denoising disabled for compatibility with distribution Blender builds.
 With read scope, poll media_job_status with the returned job_id.
-The completed record names the file under outputs. Job IDs prevent concurrent
+The completed record names the file under outputs. Unique attempt IDs prevent concurrent
 submissions for one asset from overwriting each other. Job records expire
 after 24 hours. Manage output retention separately. Interrupted renders retry
-on restart. Rendering times out after ten minutes. Multiple consumers for the
-same project are unsupported.
+on restart. Rendering times out after ten minutes. Redis leases expire after 15 minutes. Workers for the
+same project must share storage and the Redis instance.

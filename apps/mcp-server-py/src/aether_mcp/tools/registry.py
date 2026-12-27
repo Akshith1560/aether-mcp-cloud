@@ -14,6 +14,7 @@ from pydantic_core import to_jsonable_python
 from aether_mcp.config import Scope
 from aether_mcp.security.gate import Gate, RateLimited
 from aether_mcp.security.oauth import Provider
+from aether_mcp.tools.response_contracts import ConnectorError
 
 
 class Arguments(BaseModel):
@@ -80,11 +81,11 @@ class Registry:
                     request_id, header, tool.scope, oauth=self.oauth
                 )
             except PermissionError:
-                outcome = "denied"
+                outcome = "AUTHORIZATION_DENIED"
             except RateLimited:
-                outcome = "rate_limited"
+                outcome = "RATE_LIMITED"
             except Exception:  # noqa: BLE001 - boundary must never disclose provider errors
-                outcome = "unavailable"
+                outcome = "TRANSIENT_FAILURE"
             else:
                 try:
                     fingerprint = self._digest(
@@ -94,6 +95,9 @@ class Registry:
                     outcome = "ok"
                 except (ValidationError, ValueError):
                     outcome = "invalid_arguments"
+                except ConnectorError as exc:
+                    # Connector failures classify into stable, non-sensitive outcomes.
+                    outcome = exc.code
                 except Exception:  # noqa: BLE001 - boundary must never disclose provider errors
                     outcome = "failed"
         duration = round((perf_counter() - started) * 1000, 3)

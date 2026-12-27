@@ -16,6 +16,7 @@ from pydantic import Field
 
 from aether_mcp.security.ssrf import public_addresses
 from aether_mcp.tools.registry import Arguments, Registry
+from aether_mcp.tools.response_contracts import ConnectorError, reject_partial_failure
 
 MAX_BYTES = 1_048_576
 
@@ -51,8 +52,11 @@ class Webhook(Arguments):
     payload: dict[str, object]
 
 
-class Retryable(RuntimeError):
-    pass
+class Retryable(ConnectorError):
+    def __init__(
+        self, code: Literal["RATE_LIMITED", "TRANSIENT_FAILURE"] = "TRANSIENT_FAILURE"
+    ):
+        super().__init__(code)
 
 
 def send(
@@ -89,16 +93,25 @@ def send(
             target = (parts.path or "/") + ("?" + parts.query if parts.query else "")
             conn.request(method, target, body, headers)
             response = conn.getresponse()
-            if response.status == 429 or response.status >= 500:
+            if response.status == 429:
+                raise Retryable("RATE_LIMITED")
+            if response.status >= 500:
                 raise Retryable()
+            if response.status in (401, 403):
+                raise ConnectorError("AUTHORIZATION_DENIED")
             if not 200 <= response.status < 300:
-                raise RuntimeError("Upstream rejected request")
+                raise ConnectorError("SCHEMA_MISMATCH")
             raw = response.read(MAX_BYTES + 1)
             if len(raw) > MAX_BYTES:
                 raise ValueError("Oversized response")
             if response.status == 204 or method == "HEAD":
                 return {"status": response.status}
-            return json.loads(raw)
+            try:
+                payload = json.loads(raw)
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                raise ConnectorError("SCHEMA_MISMATCH") from None
+            reject_partial_failure(payload)
+            return payload
     finally:
         conn.close()
 

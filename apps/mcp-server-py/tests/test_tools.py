@@ -43,19 +43,21 @@ async def test_dispatch_audit_and_errors() -> None:
     registry.add("inspect_note", "read", Arguments, fail)
     with pytest.raises(ValueError):
         registry.add("inspect_note", "read", Arguments, fail)
-    assert (await registry.run("write_note", {}, header))["error"] == "denied"
+    assert (await registry.run("write_note", {}, header))[
+        "error"
+    ] == "AUTHORIZATION_DENIED"
     assert (await registry.run(marker, {}, header))["error"] == "unknown_tool"
     assert (await registry.run("inspect_note", {"extra": marker}, header))[
         "error"
     ] == "invalid_arguments"
     result = await registry.run("inspect_note", {}, header)
     assert result["error"] == "failed"
-    assert (await registry.run("inspect_note", {}, header))["error"] == "rate_limited"
+    assert (await registry.run("inspect_note", {}, header))["error"] == "RATE_LIMITED"
     assert marker not in log.getvalue() + json.dumps(result)
     assert header.split()[1] not in log.getvalue()
     events = [json.loads(line) for line in log.getvalue().splitlines()]
     assert events[0]["request_id"] == events[1]["request_id"]
-    assert events[-1]["status"] == "rate_limited"
+    assert events[-1]["status"] == "RATE_LIMITED"
 
 
 @pytest.mark.asyncio

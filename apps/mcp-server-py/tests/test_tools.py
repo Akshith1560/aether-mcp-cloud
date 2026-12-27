@@ -73,7 +73,9 @@ async def test_live_database_tools() -> None:
         register_database(write, memory=memory)
         assert len(read.tools) == 4
         note: dict[str, object] = {"key": "release", "body": "scheduled migration"}
-        assert (await read.run("memory_upsert", note, reader))["error"] == "denied"
+        assert (await read.run("memory_upsert", note, reader))[
+            "error"
+        ] == "AUTHORIZATION_DENIED"
         assert (await write.run("memory_upsert", note, writer))["ok"]
         assert "scheduled migration" not in log.getvalue()
         found = await read.run("memory_semantic_search", {"query": "migration"}, reader)

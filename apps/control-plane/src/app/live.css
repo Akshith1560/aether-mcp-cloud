@@ -1,0 +1,12 @@
+.live { max-width: 1120px; margin: auto; padding: 5vh 5vw; }
+.live header { display:flex; justify-content:space-between; gap:18px; border-bottom:1px solid var(--line); padding-bottom:24px; }
+.live h1 { font: normal clamp(42px,7vw,90px)/1.05 Georgia,serif; margin: 9vh 0 20px; }
+.live em { color: var(--blue); }
+.live p { color:var(--muted); margin: 12px 0 24px; }
+.live-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:20px; }
+.live .workbench-card { padding:24px; margin: 22px 0; min-width:0; }
+.live :is(input,select,textarea,pre) { display:block; width:100%; background:var(--wash); padding:14px; margin:10px 0 16px; font:14px/1.6 monospace; border-radius:8px; overflow-wrap:anywhere; white-space:pre-wrap; }
+.live textarea { min-height:130px; }
+.live button,.live summary { cursor:pointer; }
+.live button:disabled { opacity:.6; }
+.live details { margin-bottom:18px; }

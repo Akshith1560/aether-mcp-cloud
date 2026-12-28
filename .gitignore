@@ -14,3 +14,4 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 .lighthouseci/
+apps/control-plane/out/

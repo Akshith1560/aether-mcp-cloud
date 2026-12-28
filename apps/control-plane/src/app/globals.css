@@ -719,58 +719,84 @@ header > button:not(:first-of-type) {
 
 /* Warm editorial system: quiet paper, oat-toned controls, fine rules and a
    serif reading voice. AetherMCP's existing logo remains the only artwork. */
+/* Anthropic editorial design tokens (getdesign.md analysis, substituted fonts).
+   Surfaces: warm parchment #faf9f5 / oat card #f5f4ed. Ink: deep charcoal #141413.
+   Accent: terracotta #d97757, used only on primary actions. No other chromatic UI hue. */
 :root {
+  --canvas: #faf9f5;
+  --card: #f5f4ed;
+  --card-strong: #e8e6dc;
   --ink: #141413;
   --muted: #5e5d59;
-  --paper: #faf9f5;
-  --line: #dedcd1;
-  --wash: #f5f4ed;
-  --blue: #34332f;
-  --green: #526653;
-  --control: rgb(250 249 245 / 0.94);
-  --oat-strong: #e8e6dc;
-  --hairline-strong: #c2c0b6;
   --ink-subtle: #6c6b64;
   --ink-faint: #b0aea5;
+  --hairline: #dedcd1;
+  --hairline-strong: #c2c0b6;
+  --hairline-dark: #3d3d3a;
+  --terracotta: #d97757;
+  --terracotta-hover: #b05a46;
   --surface-dark: #141413;
   --control-dark: #262624;
-  --serif: Iowan Old Style, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --control: rgb(250 249 245 / 0.94);
+  /* legacy aliases consumed by existing component rules */
+  --paper: var(--canvas);
+  --wash: var(--card);
+  --oat-strong: var(--card-strong);
+  --line: var(--hairline);
+  --blue: var(--ink);
+  --green: var(--muted);
+  --serif: Iowan Old Style, "Palatino Linotype", "Book Antiqua", Georgia, ui-serif, serif;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --canvas: #171715;
+    --card: #262624;
+    --card-strong: #343430;
     --ink: #f8f7f2;
     --muted: #b6b4ac;
-    --paper: #171715;
-    --line: #3d3d3a;
-    --wash: #262624;
-    --blue: #dedcd1;
-    --green: #aab99e;
-    --control: rgb(29 29 27 / 0.94);
-    --oat-strong: #343430;
-    --hairline-strong: #68675f;
     --ink-subtle: #aaa89f;
     --ink-faint: #87867f;
+    --hairline: #3d3d3a;
+    --hairline-strong: #68675f;
+    --hairline-dark: #585752;
+    --terracotta: #d97757;
+    --terracotta-hover: #e08e6f;
     --surface-dark: #10100f;
     --control-dark: #262624;
+    --control: rgb(29 29 27 / 0.94);
+    --paper: var(--canvas);
+    --wash: var(--card);
+    --oat-strong: var(--card-strong);
+    --line: var(--hairline);
+    --blue: var(--ink-faint);
+    --green: var(--muted);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --canvas: #171715;
+  --card: #262624;
+  --card-strong: #343430;
   --ink: #f8f7f2;
   --muted: #b6b4ac;
-  --paper: #171715;
-  --line: #3d3d3a;
-  --wash: #262624;
-  --blue: #dedcd1;
-  --green: #aab99e;
-  --control: rgb(29 29 27 / 0.94);
-  --oat-strong: #343430;
-  --hairline-strong: #68675f;
   --ink-subtle: #aaa89f;
   --ink-faint: #87867f;
+  --hairline: #3d3d3a;
+  --hairline-strong: #68675f;
+  --hairline-dark: #585752;
+  --terracotta: #d97757;
+  --terracotta-hover: #e08e6f;
   --surface-dark: #10100f;
   --control-dark: #262624;
+  --control: rgb(29 29 27 / 0.94);
+  --paper: var(--canvas);
+  --wash: var(--card);
+  --oat-strong: var(--card-strong);
+  --line: var(--hairline);
+  --blue: var(--ink-faint);
+  --green: var(--muted);
 }
 body {
   color: var(--ink);
@@ -971,18 +997,18 @@ header[data-glass] {
   min-height: 46px;
   margin-top: 25px;
   padding: 0 18px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--terracotta);
   border-radius: 9px;
   background: var(--ink);
   color: var(--paper);
   font-size: 14px;
   font-weight: 550;
   text-decoration: none;
-  transition: gap 180ms ease, background-color 180ms ease, color 180ms ease;
+  transition: gap 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 .editorial-button:hover {
   gap: 20px;
-  background: var(--surface-dark);
+  background: #242322;
 }
 .hero-meta {
   display: flex;
@@ -1008,7 +1034,7 @@ header[data-glass] {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #849477;
+  background: var(--terracotta);
 }
 .hero-editorial .mark {
   right: 5%;
@@ -1218,18 +1244,18 @@ header[data-glass] {
   min-height: 48px;
   margin: 0;
   padding: 0 19px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--terracotta);
   border-radius: 9px;
   background: var(--ink);
   color: var(--paper);
   font-size: 13px;
   font-weight: 560;
   white-space: nowrap;
-  transition: background-color 160ms ease, transform 160ms ease;
+  transition: background-color 160ms ease, transform 160ms ease, border-color 160ms ease;
 }
 .request-form .run:hover,
 .connect-form-card .run:hover {
-  background: #34332f;
+  background: #242322;
 }
 .request-form .run:active,
 .connect-form-card .run:active {

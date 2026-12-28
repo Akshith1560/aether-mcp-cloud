@@ -34,7 +34,7 @@ Use Python 3.12 with uv, Node 24, pnpm 11.25.0 and Git. The source packages live
 make check
 cd apps/control-plane
 pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm test && pnpm build
+pnpm typecheck && pnpm lint && pnpm test:unit && pnpm build
 pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
@@ -48,3 +48,68 @@ For full integration coverage use **disposable** PostgreSQL with pgvector and Re
 - Keep raw credentials out of browser storage, logs, query strings and commits. Approval callbacks must be explicitly trusted.
 - The playground uses simulated responses. Do not report live client interoperability based on the demo or generated snippets.
 - No Vercel team was confirmed. No cloud credentials or production deployments are included.
+
+## Integration update · 2026-12-26 UTC
+
+- a95db97 and 7033d8a added pinned HTTPS profiles, GitHub operations, workspace state, arithmetic and media queueing. Inspect the server-side allowlists before enabling integrations. A queued job still needs a processing worker.
+- 05d5a20 assembled the catalog and plugin registration. c2c8544 mounted the SDK transport and OAuth service together and added the local stdio entry point. See README for launch settings. The official SDK client tested both HTTP modes, progress, permission denial and local stdio. All 60 tests passed with temporary PostgreSQL, pgvector and Redis.
+- Added the TypeScript edge adapter under apps/mcp-server-ts. Node 24 compiled it and three tests passed against a mock service binding. See its README for the binding contract. The backend workflow now packs compiled JS and declarations with npm.
+- For a matching package set, select the latest successful [backend push run](https://github.com/Akshith1560/aether-mcp-cloud/actions/workflows/backend.yml?query=branch%3Aintegration%2Fcloud-platform+event%3Apush). Check the commit before downloading. The antigravity-handoff artifact contains tracked source including the frontend, Python wheel and sdist, edge tarball and SHA256SUMS. Run `sha256sum -c SHA256SUMS` from the extracted folder. Actions artifacts expire. The Git checkout remains the source of truth.
+- Continue with a real backend binding, a restricted media worker and live playground integration. Validate each client against a staging HTTPS origin. Review the independent OAuth and CI hardening branches before merging. No production resources were provisioned.
+
+### Container and artifact validation · 2026-12-26 UTC
+
+7eccba9 passed the backend and control plane workflows. GitHub recorded the
+[combined artifact](https://github.com/Akshith1560/aether-mcp-cloud/actions/runs/51922790186/artifacts/17902227127).
+The Cloud workspace received HTTP 403 from artifact storage during download.
+The backend workflow now downloads its own artifact and checks every digest,
+the source archive, wheel and edge entry point on the runner.
+
+Use the root README for the non-root Python image and local Redis Compose stack.
+The local Docker builder required a trusted CA bundle via a BuildKit secret.
+Check the separate container job before relying on the image. Compose has
+been configuration-validated. The stack still needs a full TLS and OAuth test.
+
+## Media worker · 2026-12-26 UTC
+
+The 6b86ec5 backend run downloaded and verified the handoff on GitHub. The
+local Redis Compose stack passed its health probe. The backend, frontend and
+Lighthouse workflows all passed on that revision.
+
+The new worker lives in apps/mcp-server-py/src/aether_mcp/worker.py.
+Run one consumer per project with the optional compose.media.yaml overlay.
+See the README for permissions, environment settings and a sample submission.
+The worker uses Redis LMOVE to retain interrupted jobs and publishes the
+output by atomic rename. Only operator-managed MP4 and Blender files are
+supported. Use separate input and output directories for each project.
+The CPU Cycles preset disables denoising because the Debian Blender build
+lacks OpenImageDenoise. No user-supplied script or command is accepted.
+
+tests/test_worker.py generates temporary inputs with FFmpeg and Blender.
+The backend workflow runs Redis recovery in the integration job and
+native rendering plus the media image build in the media job. Review both
+before deployment. Remaining work includes multi-worker coordination,
+output retention, live playground integration and the edge backend binding.
+
+## 2026-12-27 UTC · Production and multi-worker update
+
+- 506ee9e integrated main through af34c18, retaining the editorial design,
+  current OAuth work and CI changes. 7d80b11 added Redis leases. Stop legacy
+  consumers before switching. Start replicas against one Redis instance and
+  shared output storage. The 15-minute lease exceeds the 10-minute rendering
+  timeout. A fresh attempt gets a separate output filename. Expired attempts
+  cannot overwrite the current status. All 78 integration tests passed,
+  including concurrent consumption and recovery.
+- The live Next.js client uses a same-origin /mcp handshake and discovers tools.
+  Its key lives in memory. The default local build still runs the demo.
+  See [deployment and rotation](apps/mcp-server-ts/README.md).
+- [Production](https://aether-mcp.aethermcp-akshith1560.workers.dev/) is on
+  Cloudflare Workers. The public Worker uses ASSETS for the static control
+  plane and BACKEND for the private SDK service. Its workers.dev endpoint is
+  disabled on the private service. The anonymous request returned 401.
+  Chromium connected, called server_health and disconnected. The Python SDK
+  also listed and called all three edge tools. No credentials belong in Git.
+- This deployment is read-only. Python OAuth, database access, Redis and
+  native FFmpeg/Blender processes remain outside the deployed Worker runtime.
+  The multi-worker tests used local disposable services. No paid hosting or
+  production data migration was performed.

@@ -1,4 +1,5 @@
 "use client";
+import Live from "./live";
 import { MotionConfig } from "motion/react";
 import { Toaster, toast } from "sonner";
 import Link from "next/link";
@@ -76,13 +77,7 @@ export default function Home() {
     [history, save] = useState<Entry[]>([]);
   const [last, show] = useState<ReturnType<typeof request> | null>(null);
   const input = request(action, message, history.length + 1);
-  if (!demo)
-    return (
-      <main className="site-shell">
-        <h1>Demo disabled</h1>
-        <p>The live MCP endpoint is unavailable.</p>
-      </main>
-    );
+  if (!demo) return <Live />;
   return (
     <MotionConfig reducedMotion={prefs.reduced ? "always" : "user"}>
       <Toaster theme="system" position="bottom-center" />

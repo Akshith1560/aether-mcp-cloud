@@ -1,0 +1,25 @@
+services:
+  media:
+    build:
+      context: apps/mcp-server-py
+      target: media
+    environment:
+      AETHER_PROJECT: ${AETHER_PROJECT:-default}
+      AETHER_MEDIA_ROOT: /media
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ${AETHER_MEDIA_ROOT:?Set absolute media directory}/inputs:/media/inputs:ro
+      - ${AETHER_MEDIA_ROOT:?Set absolute media directory}/outputs:/media/outputs:rw
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [cache]
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 2g
+    cpus: 2
+    restart: on-failure

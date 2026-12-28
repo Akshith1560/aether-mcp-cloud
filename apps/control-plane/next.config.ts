@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  ...(process.env.AETHER_STATIC === "true" ? { output: "export" as const, trailingSlash: true } : {}),
   poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 2 },

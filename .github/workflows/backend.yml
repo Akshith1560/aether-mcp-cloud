@@ -45,7 +45,7 @@ jobs:
           uv run --locked mypy src tests || true
           uv run --locked pytest -q --tb=short
       - run: uv build apps/mcp-server-py --out-dir dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: aether-python
           path: dist/*
@@ -60,7 +60,7 @@ jobs:
         run: |
           git archive --format=zip --prefix=aether-mcp-cloud/ --output=aether-source.zip HEAD
           sha256sum aether-source.zip dist/* > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: antigravity-handoff
           path: |

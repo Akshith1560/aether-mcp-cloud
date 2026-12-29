@@ -33,6 +33,17 @@ test("client config generation stays offline and recovers from invalid input", a
     320,
   );
   await context.setOffline(false);
+  // Wait for finite CSS transitions (e.g. .connect .clients button 140ms swap)
+  // to finish before running axe color-contrast checks.
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await Promise.all(
+      document
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
   const report = await new AxeBuilder({ page }).analyze();
   expect(
     report.violations

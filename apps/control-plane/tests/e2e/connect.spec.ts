@@ -39,7 +39,7 @@ test("client config generation stays offline and recovers from invalid input", a
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     await Promise.all(
       document
-        .getAnimations({ subtree: true })
+        .getAnimations()
         .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
         .map((a) => a.finished.catch(() => undefined)),
     );

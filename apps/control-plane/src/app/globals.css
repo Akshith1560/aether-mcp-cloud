@@ -2128,3 +2128,19 @@ article.connect-form-card {
   from { opacity: .78; translate: 0 10px; }
   to { opacity: 1; translate: 0 0; }
 }
+
+.matrix-signal {
+  display: grid;
+  grid-template-columns: repeat(7, 3px);
+  gap: 1px;
+  padding: 5px;
+  background: #131918;
+  border-radius: 7px;
+  flex: none;
+}
+.matrix-signal i { height: 3px; border-radius: 50%; background: #36443e; }
+.matrix-signal i[data-lit="1"] { background: #b5ff91; }
+@media (prefers-reduced-motion: no-preference) {
+  .matrix-signal i[data-lit="1"] { animation: scan-dot 210ms ease-out backwards; }
+}
+@keyframes scan-dot { from { opacity: .15; } }

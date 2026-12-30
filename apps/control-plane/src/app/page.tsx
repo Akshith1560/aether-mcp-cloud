@@ -222,14 +222,20 @@ export default function Home() {
               <Panel title="Response" data={last ? respond(last) : null} />
             </div>
             <div className="workbench-status" role="status">
+              <span className="matrix-signal" aria-hidden="true" key={last?.id ?? "idle"}>
+                {(last
+                  ? ["0000000", "0000001", "0000010", "1000100", "0101000", "0010000", "0000000"]
+                  : ["0001000", "0000100", "0000010", "1111111", "0000010", "0000100", "0001000"]
+                ).join("").split("").map((dot, index) => (
+                  <i key={index} data-lit={dot} style={{ animationDelay: (index % 7) * 35 + "ms" }} />
+                ))}
+              </span>
               {last ? (
                 <>
-                  <span className="status-indicator success"><Check /></span>
                   <span>Request #{last.id} completed</span>
                 </>
               ) : (
                 <>
-                  <span className="status-indicator"><i /></span>
                   <span>Ready to run</span>
                 </>
               )}

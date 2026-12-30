@@ -1,5 +1,5 @@
-FROM python:3.12-slim AS build
-COPY --from=ghcr.io/astral-sh/uv:0.11.6 /uv /bin/uv
+FROM python:3.13-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=secret,id=ca,target=/tmp/ca.pem \

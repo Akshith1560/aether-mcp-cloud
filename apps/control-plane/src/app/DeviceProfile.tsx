@@ -1,27 +1,39 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useSyncExternalStore, useRef, useState } from "react";
 
 const key = "AetherMCP.preferences.v1";
+function read() {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function subscribe(refresh: () => void) {
+  window.addEventListener("storage", refresh);
+  window.addEventListener(key, refresh);
+  return () => {
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener(key, refresh);
+  };
+}
 export default function DeviceProfile() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [name, setName] = useState("");
-  const [quiet, setQuiet] = useState(false);
+  const stored = useSyncExternalStore(subscribe, read, () => null);
+  const [session, setSession] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  useEffect(() => {
-    try {
-      const data = JSON.parse(localStorage.getItem(key) || "{}");
-      if (typeof data?.name === "string") setName(data.name.slice(0, 32));
-      setQuiet(data?.quiet === true);
-    } catch { setMessage("Unable to read device preferences."); }
-  }, []);
+  let name = "";
+  let quiet = false;
+  try {
+    const data = JSON.parse(session ?? stored ?? "{}");
+    if (typeof data?.name === "string") name = data.name.slice(0, 32);
+    quiet = data?.quiet === true;
+  } catch { /* Ignore malformed settings. */ }
   function save(label: string, reduce: boolean, clear = false) {
     try {
       if (clear) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify({name: label, quiet: reduce}));
+      setSession(null);
+      window.dispatchEvent(new Event(key));
       setMessage(clear ? "Profile cleared" : "Saved on this device");
-    } catch { setMessage("Storage unavailable. Changes apply only to this session."); }
-    setName(label);
-    setQuiet(reduce);
+    } catch { setSession(JSON.stringify({name: label, quiet: reduce})); setMessage("Storage unavailable. Changes apply only to this session."); }
+
   }
   return <>
     {quiet && <style>{"html:root *,html:root *::before,html:root *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}"}</style>}

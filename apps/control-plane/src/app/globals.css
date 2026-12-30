@@ -2098,35 +2098,21 @@ article.connect-form-card {
 }
 
 
-/* Control feedback and progressive entry. Keep every item visible without motion. */
 :where(button, a[href], [role="tab"], input, select, textarea):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :where(button:enabled, a[href], [role="tab"]):active {
-    scale: .975;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where(button:enabled, nav a[href], [role="tab"]):hover {
-      translate: 0 -2px;
-      transition: translate 200ms cubic-bezier(.2,.85,.25,1.35);
-    }
-  }
-  @supports (animation-timeline: view()) {
-    :where(.hero-copy,.panels > *) {
-      animation: reel-arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
-    :where(.hero-copy,.panels > *):nth-child(3n+2) { animation-range-end: entry 80%; }
-    :where(.hero-copy,.panels > *):nth-child(3n) { animation-range-end: entry 95%; }
-    :where(.hero-copy,.panels > *):focus-within { animation: none; }
-  }
+
+/* Elevate the lit points above the unlit display substrate. */
+.workbench-status .matrix-signal {
+  transform: perspective(120px) rotateX(12deg) rotateY(-12deg);
+  box-shadow: 2px 3px 0 #36443e, 3px 5px 0 #1118;
 }
-@keyframes reel-arrive {
-  from { opacity: .78; translate: 0 10px; }
-  to { opacity: 1; translate: 0 0; }
+.matrix-signal i[data-lit="1"] {
+  box-shadow: 0 1px 0 #528f39, 0 0 4px #adff8266;
+}
+@media (forced-colors: active) {
+  .matrix-signal i[data-lit="1"] { outline: 1px solid CanvasText; }
 }
 
 .matrix-signal {

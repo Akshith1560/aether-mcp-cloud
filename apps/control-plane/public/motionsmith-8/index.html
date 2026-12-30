@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aether MCP Cloud · MotionSmith 8-Step Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-step="8">
+  <div class="studio-shell">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="step-meta">
+          <span id="stepCount" class="step-count">8/8</span>
+          <div id="dashBar" class="dash-bar" role="tablist" aria-label="Design steps"></div>
+        </div>
+        <h1 id="stepTitle" class="hud-title">Micro-interactions</h1>
+        <p id="stepSub" class="hud-sub">Make the button answer back — hover or press Start.</p>
+      </div>
+      <div class="hud-controls">
+        <button id="prevBtn" class="hud-btn" type="button" aria-label="Previous step">← Prev</button>
+        <button id="slopBtn" class="hud-btn hud-warn" type="button">AI Slop</button>
+        <button id="nextBtn" class="hud-btn hud-primary" type="button" aria-label="Next step">Next →</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div id="laptopFrame" class="laptop-frame">
+        <div id="siteCanvas" class="site-canvas">
+          <!-- 12-column guide overlay (step 2) -->
+          <div class="grid-overlay" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <!-- Top site nav -->
+          <nav class="site-nav" aria-label="Preview navigation">
+            <div class="brand">AetherMCP</div>
+            <div class="nav-links">
+              <span>Tools</span><span>Routes</span><span>Traces</span><span>Docs</span>
+            </div>
+            <div class="nav-right">
+              <span class="nav-ghost">Connect MCP</span>
+              <span class="nav-ghost">Log in</span>
+              <span class="nav-pill">Sign up</span>
+            </div>
+          </nav>
+
+          <!-- Hero -->
+          <section id="hero" class="hero">
+            <div class="hero-copy">
+              <div class="type-wrap">
+                <h2 id="heroHeading" class="hero-heading">Route it. Your AI invokes the tool.</h2>
+                <span class="size-tag tag-76">76</span>
+              </div>
+              <div class="type-wrap">
+                <p class="hero-sub">Aether MCP Cloud connects local agents, verified sandboxes, and typed tool schemas with zero leaked credentials.</p>
+                <span class="size-tag tag-17">17</span>
+              </div>
+              <div class="cta-row type-wrap">
+                <button id="primaryCta" class="cta-main" type="button">
+                  <span class="cta-label">Start your first server</span>
+                  <span class="cta-arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="cta-slop slop-white" type="button">Explore ↗</button>
+                <button class="cta-slop slop-purple" type="button">Learn more →</button>
+                <span class="size-tag tag-15">15</span>
+              </div>
+            </div>
+
+            <!-- 3D Glass Card Fan (step 5+) -->
+            <div id="cardFan" class="card-fan" aria-label="3D MCP tool cards"></div>
+
+            <!-- AI Slop 3-Card Row (step 0 only) -->
+            <div class="slop-cards" aria-hidden="true">
+              <article class="slop-card sc-blue"><strong>📝 Describe it</strong><p>Type a prompt and magic happens instantly with AI sparkles!</p></article>
+              <article class="slop-card sc-yellow"><strong>💡 Hand it over</strong><p>We connect all your servers automatically in one click!</p></article>
+              <article class="slop-card sc-purple"><strong>🎬 Watch it run</strong><p>Supercharge your workflow to the next level today!</p></article>
+            </div>
+          </section>
+
+          <!-- Scroll-linked night -> day band (step 7+) -->
+          <section id="dayBand" class="day-band">
+            <div class="day-controls">
+              <label for="scrollScrub">Scroll motion (Night → Day)</label>
+              <input id="scrollScrub" type="range" min="0" max="100" value="0">
+            </div>
+            <div class="kinetic-rows" aria-hidden="true">
+              <div class="k-row">From a prompt to a tool</div>
+              <div class="k-row">From a prompt to a tool</div>
+              <div class="k-row">From a prompt to a tool</div>
+            </div>
+          </section>
+
+          <!-- Light-beam wipe element (step 6) -->
+          <div id="beam" class="light-beam" aria-hidden="true"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Checklist modal (step 8 CTA click) -->
+    <div id="skillModal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <div>
+            <h2 id="modalTitle">aether-mcp-design</h2>
+            <p class="modal-sub">All 8 prompt upgrades applied · Zero emojis · Single accent</p>
+          </div>
+          <button id="closeModal" class="hud-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <ul id="checkGrid" class="check-grid"></ul>
+        <div class="modal-actions">
+          <span class="pill-tag active">✓ Hierarchy</span>
+          <span class="pill-tag active">✓ 12-Col Grid</span>
+          <span class="pill-tag active">✓ 3D Glass Fan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

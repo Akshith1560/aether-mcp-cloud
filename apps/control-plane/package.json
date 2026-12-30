@@ -30,7 +30,7 @@
     "@axe-core/playwright": "^4.11",
     "@playwright/test": "^1.58",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.188.0",

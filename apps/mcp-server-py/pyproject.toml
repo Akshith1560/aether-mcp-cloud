@@ -8,7 +8,7 @@ dependencies = [
     "pglast>=7,<9",
     "psycopg[binary,pool]>=3.2,<4",
     "pydantic-settings>=2.7,<3",
-    "redis>=6,<8",
+    "redis>=8.2.1,<9",
     "uvicorn>=0.35,<1",
 ]
 

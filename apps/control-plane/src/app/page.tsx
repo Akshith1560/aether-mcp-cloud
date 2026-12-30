@@ -1,4 +1,5 @@
 "use client";
+import DeviceProfile from "./DeviceProfile";
 import Live from "./live";
 import { MotionConfig } from "motion/react";
 import { Toaster, toast } from "sonner";
@@ -264,6 +265,7 @@ export default function Home() {
             </Link>
             <p>A cloud-native Model Context Protocol platform for remote AI clients.</p>
             <span className="footer-note">This playground is a browser simulation.</span>
+          <DeviceProfile />
           </div>
           <nav className="footer-links" aria-label="Footer navigation">
             <a href="#capabilities">Platform</a>

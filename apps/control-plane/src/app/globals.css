@@ -2078,7 +2078,7 @@ article.connect-form-card {
 .nav-tools .palette .toggle span {
   display: block;
 }
-@media (max-width: 410px) {
+@media (max-width: 540px) {
   .site-nav,
   header[data-glass] {
     flex-wrap: wrap;

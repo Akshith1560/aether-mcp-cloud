@@ -6,7 +6,7 @@ RUN --mount=type=secret,id=ca,target=/tmp/ca.pem \
     if [ -f /tmp/ca.pem ]; then export SSL_CERT_FILE=/tmp/ca.pem; fi && \
     uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY --chown=65532:65532 src ./src

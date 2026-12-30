@@ -2130,3 +2130,14 @@ article.connect-form-card {
   .matrix-signal i[data-lit="1"] { animation: scan-dot 210ms ease-out backwards; }
 }
 @keyframes scan-dot { from { opacity: .15; } }
+
+.rpc-panel .rpc-copy { position: relative; isolation: isolate; overflow: hidden; }
+.rpc-copy::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: #b5ff91; clip-path: circle(0 at 50% 100%);
+}
+.rpc-panel .rpc-copy[data-copied=true] { color: #102113; }
+.rpc-copy[data-copied=true]::before { clip-path: circle(120% at 50% 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .rpc-copy[data-copied=true]::before { transition: clip-path 200ms ease-out; }
+}

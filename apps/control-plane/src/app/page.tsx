@@ -24,11 +24,19 @@ import { request, respond, methods, type Action } from "../lib/demo";
 
 function Panel({ title, data }: { title: string; data: unknown }) {
   const json = JSON.stringify(data, null, 2);
+  const [receipt, setReceipt] = useState<{ json: string } | null>(null);
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = window.setTimeout(() => setReceipt(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(json);
+      setReceipt({ json });
       toast.success(title + " copied");
     } catch {
+      setReceipt(null);
       toast.error("Clipboard unavailable. Select the JSON to copy it.");
     }
   }
@@ -39,8 +47,9 @@ function Panel({ title, data }: { title: string; data: unknown }) {
         <h3>{title}</h3>
         <small>JSON</small>
         {data !== null && (
-          <button aria-label={"Copy " + title} onClick={copy}>
-            <Copy />
+          <button className="rpc-copy" data-copied={receipt?.json === json}
+            aria-label={"Copy " + title} onClick={copy}>
+            {receipt?.json === json ? <Check /> : <Copy />}
           </button>
         )}
       </div>

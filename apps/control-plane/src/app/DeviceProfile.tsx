@@ -40,7 +40,7 @@ export default function DeviceProfile() {
     <button type="button" style={{minHeight:44,maxWidth:"100%",overflowWrap:"anywhere",whiteSpace:"normal",border:"1px solid currentColor",color:"inherit",background:"transparent",borderRadius:12,padding:"6px 12px"}} onClick={() => { setMessage(""); dialog.current?.showModal(); }}>
       {name || "Sandbox"} · Profile
     </button>
-    <dialog onClose={e => e.currentTarget.querySelector("form")?.reset()} ref={dialog} aria-label="AetherMCP device profile" style={{position:"fixed",inset:0,margin:"auto",boxSizing:"border-box",width:"min(350px,92vw)",maxHeight:"85dvh",overflow:"auto",padding:20,background:"#faf9f4",color:"#151515",border:"2px solid #3446ad",borderRadius:12,textAlign:"left",font:"16px/1.5 system-ui",textTransform:"none",letterSpacing:0}}>
+    <dialog className="device-profile" onClose={e => e.currentTarget.querySelector("form")?.reset()} ref={dialog} aria-label="AetherMCP device profile" style={{position:"fixed",inset:0,margin:"auto",boxSizing:"border-box",width:"min(350px,92vw)",maxHeight:"85dvh",overflow:"auto",padding:20,background:"#faf9f4",color:"#151515",border:"2px solid #3446ad",borderRadius:12,textAlign:"left",font:"16px/1.5 system-ui",textTransform:"none",letterSpacing:0}}>
       <form key={JSON.stringify([name,quiet])} style={{display:"grid",gap:14}} onSubmit={e => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);

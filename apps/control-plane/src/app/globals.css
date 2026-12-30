@@ -2141,3 +2141,28 @@ article.connect-form-card {
 @media (prefers-reduced-motion: no-preference) {
   .rpc-copy[data-copied=true]::before { transition: clip-path 200ms ease-out; }
 }
+
+/* The sandbox form uses horizontal labels. Stack the profile's text field instead. */
+.device-profile form {
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+}
+.device-profile label:first-of-type {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+}
+.device-profile label:last-of-type {
+  padding-inline: 8px;
+  height: auto;
+  min-height: 44px;
+}
+.device-profile input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}

@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2020",
+    "module": "none",
+    "types": [],
+    "lib": [
+      "DOM",
+      "ES2020"
+    ],
+    "noEmitOnError": true,
+    "outFile": "../apps/control-plane/public/dot-matrix/app.js"
+  },
+  "files": [
+    "app.ts"
+  ]
+}

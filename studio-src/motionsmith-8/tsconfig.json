@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "none",
+    "strict": true,
+    "types": [],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmitOnError": true,
+    "outFile": "../../apps/control-plane/public/motionsmith-8/app.js"
+  },
+  "files": ["app.ts"]
+}

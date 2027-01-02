@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import worker from "../src/index.ts";
 
 const PUBLIC_ORIGIN = "https://mcp.example.org";
-const invoke = (init, fetch, path = "/mcp") =>
+type Backend = Parameters<typeof worker.fetch>[1]["BACKEND"]["fetch"];
+const invoke = (init: RequestInit, fetch: Backend, path = "/mcp") =>
   worker.fetch(new Request(PUBLIC_ORIGIN + path, init), { PUBLIC_ORIGIN, BACKEND: { fetch } });
 
 test("reject invalid requests before forwarding credentials", async () => {
@@ -14,7 +15,7 @@ test("reject invalid requests before forwarding credentials", async () => {
     [{ headers: { "content-length": "1048577" } }, "/mcp", 413],
     [{}, "/mcp?token=x", 404],
     [{}, "/metrics", 404],
-  ]) assert.equal((await invoke(init, () => calls++, path)).status, status);
+  ] satisfies [RequestInit, string, number][]) assert.equal((await invoke(init, async () => { calls++; return new Response(); }, path)).status, status);
   assert.equal(calls, 0);
 });
 
@@ -38,7 +39,7 @@ test("stream the backend result and preserve MCP session headers", async () => {
 
 test("block redirects and hide failure details", async () => {
   for (const fetch of [
-    () => Response.redirect("https://other.example.org"),
+    async () => Response.redirect("https://other.example.org"),
     () => { throw Error("private"); },
   ]) {
     const result = await invoke({}, fetch);
@@ -54,18 +55,18 @@ test("reject oversized bodies without a declared length", async () => {
 
 test("serve static assets without forwarding credentials", async () => {
   const result = await worker.fetch(new Request(PUBLIC_ORIGIN,{headers:{authorization:"Bearer test"}}), {
-    PUBLIC_ORIGIN, ASSETS:{fetch(request){assert.equal(request.headers.get("authorization"),null);return new Response("ok");}},
+    PUBLIC_ORIGIN, BACKEND: {fetch() { throw Error("Unexpected backend call"); }}, ASSETS:{async fetch(request){assert.equal(request.headers.get("authorization"),null);return new Response("ok");}},
   });
   assert.equal(await result.text(),"ok");
-  assert.match(result.headers.get("Content-Security-Policy"),/frame-ancestors 'none'/);
+  assert.match(result.headers.get("Content-Security-Policy") ?? "",/frame-ancestors 'none'/);
 });
 
 test("the actual service binding checks credentials and executes MCP calls", async () => {
   const { default: core } = await import("../src/backend.ts");
   const { createHash } = await import("node:crypto");
   const env = { KEY_HASH:createHash("sha256").update("test").digest("hex") };
-  const backend = request => core.fetch(request,env);
-  const init = {method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},
+  const backend: Backend = request => core.fetch(request,env);
+  const init: RequestInit & {headers: Record<string,string>} = {method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},
     body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"text_statistics",arguments:{text:"Hello 🌍"}}})};
   assert.equal((await invoke(init,backend)).status,401);
   init.headers.authorization="Bearer incorrect";

@@ -4,7 +4,7 @@
   "description": "AetherMCP Streamable HTTP edge adapter",
   "main": "dist/index.js",
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "tsc -p tsconfig.test.json && node --test test/*.test.mts",
     "build": "tsc && esbuild src/backend.ts --bundle --platform=browser --format=esm --minify --outfile=dist/worker.js"
   },
   "license": "MIT",
@@ -13,6 +13,7 @@
     "dist"
   ],
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   },

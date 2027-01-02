@@ -113,3 +113,7 @@ output retention, live playground integration and the edge backend binding.
   native FFmpeg/Blender processes remain outside the deployed Worker runtime.
   The multi-worker tests used local disposable services. No paid hosting or
   production data migration was performed.
+
+### MCP worker test migration
+
+The worker acceptance suite now uses TypeScript. In apps/mcp-server-ts, npm test checks types before running all six tests. All six passed under Node 24 and npm run build produced the worker bundle. Root make check passed lint, formatting, and mypy across 47 source files. Pytest reported 101 passed and 9 skipped. Skipped integrations remain unverified.
